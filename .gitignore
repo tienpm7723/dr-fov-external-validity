@@ -1,0 +1,26 @@
+# Large or derived artefacts kept only on the NAS:
+# checkpoints and per-run predictions (~4.3 GB), pretrained weights (~2.5 GB),
+# preprocessed image copies (~590 MB), YOLO symlink views, logs,
+# third-party Kaggle notebooks (not ours to redistribute) and APTOS labels, build outputs
+runs/
+weights/
+data_preproc/
+data_yolo_view*/
+logs/
+external/
+report_overleaf.zip
+report/main.pdf
+
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.toc
+*.bbl
+*.blg
+*.synctex.gz
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/

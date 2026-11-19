@@ -1,0 +1,21 @@
+run_name	display_name	family	group	backbone	arm	ref_run
+resnet18	ResNet18	CNN	Kaggle benchmark	resnet18	baseline	
+p2_resnet18_ben	ResNet18 + Ben Graham	CNN	Kaggle benchmark	resnet18	ben	resnet18
+p2_resnet18_clahe	ResNet18 + CLAHE	CNN	Kaggle benchmark	resnet18	clahe	resnet18
+p2_resnet18_fovnorm	ResNet18 + frame-norm	CNN	Kaggle benchmark	resnet18	fovnorm	resnet18
+p2_resnet18_fovnorm_ben	ResNet18 + frame-norm + Ben	CNN	Kaggle benchmark	resnet18	fovnorm_ben	resnet18
+p2_resnet18_strongls	ResNet18 + strong aug + LS	CNN	Kaggle benchmark	resnet18	strongls	resnet18
+p2_resnet18_384	ResNet18 + 384 px	CNN	Kaggle benchmark	resnet18	384	resnet18
+vit_s16	ViT-S/16	Transformer	Transformer (pretrained)	vit_s16	baseline	
+p2_vit_s16_ben	ViT-S/16 + Ben Graham	Transformer	Transformer (pretrained)	vit_s16	ben	vit_s16
+p2_vit_s16_clahe	ViT-S/16 + CLAHE	Transformer	Transformer (pretrained)	vit_s16	clahe	vit_s16
+p2_vit_s16_fovnorm	ViT-S/16 + frame-norm	Transformer	Transformer (pretrained)	vit_s16	fovnorm	vit_s16
+p2_vit_s16_fovnorm_ben	ViT-S/16 + frame-norm + Ben	Transformer	Transformer (pretrained)	vit_s16	fovnorm_ben	vit_s16
+p2_vit_s16_strongls	ViT-S/16 + strong aug + LS	Transformer	Transformer (pretrained)	vit_s16	strongls	vit_s16
+p2_vit_s16_384	ViT-S/16 + 384 px	Transformer	Transformer (pretrained)	vit_s16	384	vit_s16
+yolo26m_cls	YOLO26m-cls	YOLO	YOLO26	yolo26m	baseline	
+p2_yolo26m_ben	YOLO26m-cls + Ben Graham	YOLO	YOLO26	yolo26m	ben	yolo26m_cls
+p2_yolo26m_clahe	YOLO26m-cls + CLAHE	YOLO	YOLO26	yolo26m	clahe	yolo26m_cls
+p2_yolo26m_fovnorm	YOLO26m-cls + frame-norm	YOLO	YOLO26	yolo26m	fovnorm	yolo26m_cls
+p2_yolo26m_fovnorm_ben	YOLO26m-cls + frame-norm + Ben	YOLO	YOLO26	yolo26m	fovnorm_ben	yolo26m_cls
+p2_yolo26m_384	YOLO26m-cls + 384 px	YOLO	YOLO26	yolo26m	384	yolo26m_cls

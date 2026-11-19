@@ -1,0 +1,13 @@
+preprocessing	split	subset	n	geometry_only_AUC	n_distinct_frame_shapes
+none	valid	all	531	0.9674040245468817	39
+none	valid	full_frame_224	233	0.8725229826353422	1
+none	test	all	231	0.9578146092695365	31
+none	test	full_frame_224	107	0.8347222222222223	1
+fovnorm	valid	all	531	0.6041387184244327	6
+fovnorm	valid	full_frame_224	233	0.509090909090909	1
+fovnorm	test	all	231	0.6127193640317984	7
+fovnorm	test	full_frame_224	107	0.5	1
+fovnorm_ben	valid	all	531	0.6080776366490652	6
+fovnorm_ben	valid	full_frame_224	233	0.509090909090909	1
+fovnorm_ben	test	all	231	0.6125693715314234	8
+fovnorm_ben	test	full_frame_224	107	0.5	1

@@ -1,0 +1,21 @@
+run_name	display_name	family	group
+owner_cnn	Owner CNN (from scratch)	CNN	Kaggle benchmark
+mobilenetv2	MobileNetV2	CNN	Kaggle benchmark
+vgg16	VGG16	CNN	Kaggle benchmark
+vgg19	VGG19	CNN	Kaggle benchmark
+inception_v3	InceptionV3	CNN	Kaggle benchmark
+resnet18	ResNet18	CNN	Kaggle benchmark
+resnet50	ResNet50	CNN	Kaggle benchmark
+resnet152	ResNet152	CNN	Kaggle benchmark
+densenet121	DenseNet121	CNN	Kaggle benchmark
+efficientnet_b0	EfficientNet-B0	CNN	Kaggle benchmark
+efficientnet_b3	EfficientNet-B3	CNN	Kaggle benchmark
+xception	Xception	CNN	Kaggle benchmark
+vit_b16_scratch	ViT-B/16 (from scratch, Kaggle)	Transformer	Kaggle benchmark
+yolo26n_cls	YOLO26n-cls	YOLO	YOLO26
+yolo26s_cls	YOLO26s-cls	YOLO	YOLO26
+yolo26m_cls	YOLO26m-cls	YOLO	YOLO26
+vit_s16	ViT-S/16	Transformer	Transformer (pretrained)
+vit_b16	ViT-B/16	Transformer	Transformer (pretrained)
+swin_t	Swin-T	Transformer	Transformer (pretrained)
+swin_s	Swin-S	Transformer	Transformer (pretrained)

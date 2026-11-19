@@ -1,0 +1,39 @@
+run_name	display_name	family	group	backbone	arm	ref_run	kind	config	seed	selected
+densenet121	DenseNet121 (Phase 1 reference)	CNN	Kaggle benchmark	phase1_ref	reference		phase1_ref	densenet121	42.0	False
+resnet18	ResNet18	CNN	Kaggle benchmark	resnet18	baseline		single	resnet18	42.0	False
+p2_resnet18_ben	ResNet18 + Ben Graham	CNN	Kaggle benchmark	resnet18	ben	resnet18	single	p2_resnet18_ben	42.0	False
+p2_resnet18_clahe	ResNet18 + CLAHE	CNN	Kaggle benchmark	resnet18	clahe	resnet18	single	p2_resnet18_clahe	42.0	False
+p2_resnet18_fovnorm	ResNet18 + frame-norm	CNN	Kaggle benchmark	resnet18	fovnorm	resnet18	single	p2_resnet18_fovnorm	42.0	False
+p2_resnet18_fovnorm_ben	ResNet18 + frame-norm + Ben	CNN	Kaggle benchmark	resnet18	fovnorm_ben	resnet18	single	p2_resnet18_fovnorm_ben	42.0	False
+p2_resnet18_strongls	ResNet18 + strong aug + LS	CNN	Kaggle benchmark	resnet18	strongls	resnet18	single	p2_resnet18_strongls	42.0	False
+p2_resnet18_384	ResNet18 + 384 px	CNN	Kaggle benchmark	resnet18	384	resnet18	single	p2_resnet18_384	42.0	True
+vit_s16	ViT-S/16	Transformer	Transformer (pretrained)	vit_s16	baseline		single	vit_s16	42.0	False
+p2_vit_s16_ben	ViT-S/16 + Ben Graham	Transformer	Transformer (pretrained)	vit_s16	ben	vit_s16	single	p2_vit_s16_ben	42.0	False
+p2_vit_s16_clahe	ViT-S/16 + CLAHE	Transformer	Transformer (pretrained)	vit_s16	clahe	vit_s16	single	p2_vit_s16_clahe	42.0	False
+p2_vit_s16_fovnorm	ViT-S/16 + frame-norm	Transformer	Transformer (pretrained)	vit_s16	fovnorm	vit_s16	single	p2_vit_s16_fovnorm	42.0	False
+p2_vit_s16_fovnorm_ben	ViT-S/16 + frame-norm + Ben	Transformer	Transformer (pretrained)	vit_s16	fovnorm_ben	vit_s16	single	p2_vit_s16_fovnorm_ben	42.0	False
+p2_vit_s16_strongls	ViT-S/16 + strong aug + LS	Transformer	Transformer (pretrained)	vit_s16	strongls	vit_s16	single	p2_vit_s16_strongls	42.0	True
+p2_vit_s16_384	ViT-S/16 + 384 px	Transformer	Transformer (pretrained)	vit_s16	384	vit_s16	single	p2_vit_s16_384	42.0	False
+yolo26m_cls	YOLO26m-cls	YOLO	YOLO26	yolo26m	baseline		single	yolo26m_cls	42.0	True
+p2_yolo26m_ben	YOLO26m-cls + Ben Graham	YOLO	YOLO26	yolo26m	ben	yolo26m_cls	single	p2_yolo26m_ben	42.0	False
+p2_yolo26m_clahe	YOLO26m-cls + CLAHE	YOLO	YOLO26	yolo26m	clahe	yolo26m_cls	single	p2_yolo26m_clahe	42.0	False
+p2_yolo26m_fovnorm	YOLO26m-cls + frame-norm	YOLO	YOLO26	yolo26m	fovnorm	yolo26m_cls	single	p2_yolo26m_fovnorm	42.0	False
+p2_yolo26m_fovnorm_ben	YOLO26m-cls + frame-norm + Ben	YOLO	YOLO26	yolo26m	fovnorm_ben	yolo26m_cls	single	p2_yolo26m_fovnorm_ben	42.0	False
+p2_yolo26m_384	YOLO26m-cls + 384 px	YOLO	YOLO26	yolo26m	384	yolo26m_cls	single	p2_yolo26m_384	42.0	False
+resnet18_s43	ResNet18 (seed 43)	CNN	Kaggle benchmark	resnet18	baseline		seed	resnet18	43.0	False
+resnet18_s44	ResNet18 (seed 44)	CNN	Kaggle benchmark	resnet18	baseline		seed	resnet18	44.0	False
+p2_resnet18_384_s43	ResNet18 + 384 px (seed 43)	CNN	Kaggle benchmark	resnet18	384	resnet18_s43	seed	p2_resnet18_384	43.0	True
+p2_resnet18_384_s44	ResNet18 + 384 px (seed 44)	CNN	Kaggle benchmark	resnet18	384	resnet18_s44	seed	p2_resnet18_384	44.0	True
+ens3_resnet18	ResNet18 (3-seed ensemble)	CNN	Kaggle benchmark	resnet18	baseline	densenet121	ens3	resnet18		False
+ens3_p2_resnet18_384	ResNet18 + 384 px (3-seed ensemble)	CNN	Kaggle benchmark	resnet18	384	ens3_resnet18	ens3	p2_resnet18_384		True
+vit_s16_s43	ViT-S/16 (seed 43)	Transformer	Transformer (pretrained)	vit_s16	baseline		seed	vit_s16	43.0	False
+vit_s16_s44	ViT-S/16 (seed 44)	Transformer	Transformer (pretrained)	vit_s16	baseline		seed	vit_s16	44.0	False
+p2_vit_s16_strongls_s43	ViT-S/16 + strong aug + LS (seed 43)	Transformer	Transformer (pretrained)	vit_s16	strongls	vit_s16_s43	seed	p2_vit_s16_strongls	43.0	True
+p2_vit_s16_strongls_s44	ViT-S/16 + strong aug + LS (seed 44)	Transformer	Transformer (pretrained)	vit_s16	strongls	vit_s16_s44	seed	p2_vit_s16_strongls	44.0	True
+ens3_vit_s16	ViT-S/16 (3-seed ensemble)	Transformer	Transformer (pretrained)	vit_s16	baseline	densenet121	ens3	vit_s16		False
+ens3_p2_vit_s16_strongls	ViT-S/16 + strong aug + LS (3-seed ensemble)	Transformer	Transformer (pretrained)	vit_s16	strongls	ens3_vit_s16	ens3	p2_vit_s16_strongls		True
+yolo26m_cls_s43	YOLO26m-cls (seed 43)	YOLO	YOLO26	yolo26m	baseline		seed	yolo26m_cls	43.0	True
+yolo26m_cls_s44	YOLO26m-cls (seed 44)	YOLO	YOLO26	yolo26m	baseline		seed	yolo26m_cls	44.0	True
+ens3_yolo26m_cls	YOLO26m-cls (3-seed ensemble)	YOLO	YOLO26	yolo26m	baseline	densenet121	ens3	yolo26m_cls		True
+ens_finalists	Ensemble of selected arms (3 backbones x 3 seeds)	Ensemble	Improved (Phase 2)	ensemble	ens_finalists	densenet121	ens_cross	ens_finalists		True
+ens_baselines	Ensemble of baselines (3 backbones x 3 seeds)	Ensemble	Improved (Phase 2)	ensemble	ens_baselines	densenet121	ens_cross	ens_baselines		False

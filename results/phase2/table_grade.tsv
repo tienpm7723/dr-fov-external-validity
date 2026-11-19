@@ -1,0 +1,40 @@
+display_name	group	sens_g1@youden	sens_g2@youden	sens_g3@youden	sens_g4@youden	spec_g0@youden
+ResNet18 (seed 44)	Kaggle benchmark	0.85	0.985	1.0	1.0	0.983
+ViT-S/16 + frame-norm	Transformer (pretrained)	0.8	0.985	1.0	1.0	0.983
+ViT-S/16 + strong aug + LS (3-seed ensemble)	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.983
+ResNet18 + CLAHE	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+ViT-S/16 + strong aug + LS (seed 43)	Transformer (pretrained)	0.85	0.969	1.0	1.0	0.992
+ViT-S/16 + CLAHE	Transformer (pretrained)	0.8	1.0	1.0	1.0	0.983
+ResNet18 + 384 px (seed 44)	Kaggle benchmark	0.85	1.0	1.0	1.0	0.966
+ViT-S/16 + strong aug + LS	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.966
+ResNet18 + frame-norm	Kaggle benchmark	0.9	0.985	1.0	1.0	0.983
+ViT-S/16 (seed 44)	Transformer (pretrained)	0.85	0.985	1.0	1.0	0.983
+ResNet18 + 384 px (seed 43)	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+YOLO26m-cls + CLAHE	YOLO26	0.85	1.0	1.0	1.0	0.983
+Ensemble of selected arms (3 backbones x 3 seeds)	Improved (Phase 2)	0.85	1.0	1.0	1.0	0.966
+YOLO26m-cls	YOLO26	0.8	1.0	1.0	1.0	0.983
+ViT-S/16 + strong aug + LS (seed 44)	Transformer (pretrained)	0.9	1.0	1.0	1.0	0.983
+ViT-S/16	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.983
+YOLO26m-cls (seed 43)	YOLO26	0.85	1.0	1.0	1.0	0.966
+ViT-S/16 (3-seed ensemble)	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.983
+ResNet18 (3-seed ensemble)	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+ViT-S/16 + 384 px	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.975
+DenseNet121 (Phase 1 reference)	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+Ensemble of baselines (3 backbones x 3 seeds)	Improved (Phase 2)	0.85	1.0	1.0	1.0	0.983
+ViT-S/16 (seed 43)	Transformer (pretrained)	0.85	0.985	1.0	1.0	0.975
+ResNet18 + 384 px (3-seed ensemble)	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+YOLO26m-cls (3-seed ensemble)	YOLO26	0.85	1.0	1.0	1.0	0.975
+YOLO26m-cls + frame-norm	YOLO26	0.75	1.0	1.0	0.95	0.983
+YOLO26m-cls + frame-norm + Ben	YOLO26	0.75	1.0	1.0	0.95	0.983
+ResNet18	Kaggle benchmark	0.8	1.0	1.0	1.0	0.983
+ResNet18 + strong aug + LS	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+ViT-S/16 + frame-norm + Ben	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.966
+ViT-S/16 + Ben Graham	Transformer (pretrained)	0.85	0.985	1.0	1.0	0.975
+ResNet18 + 384 px	Kaggle benchmark	0.85	1.0	1.0	1.0	0.958
+ResNet18 (seed 43)	Kaggle benchmark	0.85	1.0	1.0	1.0	0.975
+ResNet18 + Ben Graham	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+ResNet18 + frame-norm + Ben	Kaggle benchmark	0.85	1.0	1.0	1.0	0.958
+YOLO26m-cls + Ben Graham	YOLO26	0.85	1.0	1.0	1.0	0.975
+YOLO26m-cls + 384 px	YOLO26	0.8	1.0	1.0	0.95	0.983
+YOLO26m-cls (seed 44)	YOLO26	0.8	0.985	1.0	1.0	0.975
+FOV geometry only (8 features)	Baseline	0.75	0.908	1.0	0.75	0.898

@@ -1,0 +1,13 @@
+\begin{tabular}{lrlrrr}
+\toprule
+\textbf{Feature set} & \textbf{n} & \textbf{Model} & \textbf{Valid AUC} & \textbf{Test AUC} & \textbf{Test accuracy} \\
+\midrule
+Acquisition + colour + quality & 25 & Logistic regression & 0.976 & 0.959 & 0.935 \\
+Acquisition + colour + quality & 25 & Gradient boosting & 0.983 & 0.977 & 0.939 \\
+Anatomy + lesion proxies & 9 & Logistic regression & 0.885 & 0.858 & 0.801 \\
+Anatomy + lesion proxies & 9 & Gradient boosting & 0.929 & 0.912 & 0.818 \\
+All features & 34 & Logistic regression & 0.976 & 0.967 & 0.944 \\
+All features & 34 & Gradient boosting & 0.987 & 0.981 & 0.948 \\
+FOV geometry only & 8 & Gradient boosting & 0.967 & 0.958 & 0.896 \\
+\bottomrule
+\end{tabular}

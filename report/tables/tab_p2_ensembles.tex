@@ -1,0 +1,16 @@
+\begin{tabular}{llrrrrrrrrl}
+\toprule
+ & & \multicolumn{3}{c}{Threshold 0.5} & \multicolumn{4}{c}{VALID Youden threshold} & & \\
+\cmidrule(lr){3-5}\cmidrule(lr){6-9}
+\textbf{Model} & \textbf{AUC (95\% CI)} & \textbf{Acc.} & \textbf{Sens.} & \textbf{Spec.} & \textbf{Thr.} & \textbf{Acc. } & \textbf{Sens. } & \textbf{Spec. } & \textbf{FF AUC} & \textbf{$p_\mathrm{DeLong}$} \\
+\midrule
+DenseNet121 (Phase 1 reference) & 0.990 (0.979--1.000) & 0.974 & 0.965 & 0.983 & 0.07 & 0.978 & 0.973 & 0.983 & 0.965 & ref. \\
+ResNet18 (3-seed ensemble) & 0.990 (0.979--1.000) & 0.978 & 0.973 & 0.983 & 0.31 & 0.978 & 0.973 & 0.983 & 0.969 & 0.814 \\
+ResNet18 + 384 px (3-seed ensemble) & 0.990 (0.976--1.000) & 0.978 & 0.973 & 0.983 & 0.39 & 0.978 & 0.973 & 0.983 & 0.956 & 0.820$^\dagger$ \\
+ViT-S/16 (3-seed ensemble) & 0.991 (0.979--1.000) & 0.978 & 0.973 & 0.983 & 0.50 & 0.978 & 0.973 & 0.983 & 0.962 & 0.769 \\
+ViT-S/16 + strong aug + LS (3-seed ensemble) & 0.995 (0.989--1.000) & 0.978 & 0.973 & 0.983 & 0.27 & 0.978 & 0.973 & 0.983 & 0.984 & 0.182$^\dagger$ \\
+YOLO26m-cls (3-seed ensemble) & 0.990 (0.978--1.000) & 0.974 & 0.965 & 0.983 & 0.30 & 0.974 & 0.973 & 0.975 & 0.957 & 0.768 \\
+Ensemble of baselines (3 backbones x 3 seeds) & 0.990 (0.978--1.000) & 0.978 & 0.973 & 0.983 & 0.43 & 0.978 & 0.973 & 0.983 & 0.959 & 1.000 \\
+Ensemble of selected arms (3 backbones x 3 seeds) & 0.992 (0.982--1.000) & 0.978 & 0.973 & 0.983 & 0.17 & 0.970 & 0.973 & 0.966 & 0.968 & 0.246 \\
+\bottomrule
+\end{tabular}

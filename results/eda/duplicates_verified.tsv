@@ -1,0 +1,11 @@
+file_a	split_a	label_a	file_b	split_b	label_b	corr	cross_split	label_conflict
+3b018e8b7303_png.rf.c623c8218242a3843d713d8fde5c318f.jpg	train	DR	3ddb86eb530e_png.rf.60f234e6e5b53d341f0d3ecfa1d50d14.jpg	valid	DR	0.9986419127112638	True	False
+2b48daf24be0_png.rf.90fa1f1b45506e1176266d01141e2b99.jpg	train	DR	9a94e0316ee3_png.rf.23bc0c96d5be40a7837bbc57b53b7e55.jpg	train	DR	0.9980727269336107	False	False
+33778d136069_png.rf.52e8b29295fd8be88e929fab78ac9263.jpg	train	DR	4ccfa0b4e96c_png.rf.74270647ad09f57471c6be8cbf7e536d.jpg	test	DR	0.9980568052890738	True	False
+60f15dd68d30_png.rf.2a8c03a792fda6c879fa9725f4d4beaa.jpg	train	DR	772af553b8b7_png.rf.1ac48d6da7c9946808918ed04183c683.jpg	train	DR	0.9978945717885169	False	False
+3435fd8675a2_png.rf.88bf928e73d2bca95cca12c951ab86cc.jpg	train	DR	c62585bd68fb_png.rf.78b563cd51fc96c0e4b8e34a63789da3.jpg	test	DR	0.9974966119311997	True	False
+b019a49787c1_png.rf.af84c9bbfd990d1a08512d480adc4cf3.jpg	train	DR	e1fb532f55df_png.rf.f26f530dd5db0ca15146bec4e57e6cd4.jpg	train	DR	0.9969307096252349	False	False
+cd93a472e5cd_png.rf.e5d0526566d1b1c195c64a1b3876e12c.jpg	train	DR	d035c2bd9104_png.rf.3237c024e4ae078fa2611c07d6359396.jpg	train	DR	0.9966475330743325	False	False
+8688f3d0fcaf_png.rf.17644397b663fe8923340f99cb4fb2a6.jpg	train	DR	bfefa7344e7d_png.rf.8983dc6029eb1438cb5fd9e43a4bf518.jpg	train	DR	0.995413888766866	False	False
+0243404e8a00_png.rf.472eaba5f8b3091f20f944781b04a0f4.jpg	train	DR	3ddb86eb530e_png.rf.60f234e6e5b53d341f0d3ecfa1d50d14.jpg	valid	DR	0.9951989857970897	True	False
+0243404e8a00_png.rf.472eaba5f8b3091f20f944781b04a0f4.jpg	train	DR	3b018e8b7303_png.rf.c623c8218242a3843d713d8fde5c318f.jpg	train	DR	0.9949160955760095	False	False

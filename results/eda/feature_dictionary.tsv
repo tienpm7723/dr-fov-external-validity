@@ -1,0 +1,35 @@
+feature	group	description
+file_kb	acquisition	JPEG file size (kB); proxy for texture/detail and compression
+fov_area_frac	acquisition	Fraction of the 224x224 frame inside the fundus field of view (FOV)
+fov_w	acquisition	FOV bounding-box width (px)
+fov_h	acquisition	FOV bounding-box height (px)
+fov_aspect	acquisition	FOV width/height; >1 means the original image was wider than tall and stretched to 224x224
+fov_cx	acquisition	FOV centroid x (px)
+fov_cy	acquisition	FOV centroid y (px)
+fov_cropped_tb	acquisition	1 if the FOV touches both top and bottom edges (circle cropped by the camera)
+fov_cropped_lr	acquisition	1 if the FOV touches both left and right edges
+mean_r	colour	Mean red intensity inside FOV (0-255)
+mean_g	colour	Mean green intensity inside FOV
+mean_b	colour	Mean blue intensity inside FOV
+std_r	colour	SD of red inside FOV
+std_g	colour	SD of green inside FOV
+std_b	colour	SD of blue inside FOV
+rg_ratio	colour	mean_r / mean_g (pigmentation / camera white balance)
+hue_mean	colour	Mean HSV hue inside FOV (OpenCV 0-179)
+sat_mean	colour	Mean HSV saturation inside FOV
+val_mean	colour	Mean HSV value (brightness) inside FOV
+illum_unevenness	colour	SD of a heavily blurred green channel inside FOV / its mean (vignetting, uneven illumination)
+sharpness_lapvar	quality	Variance of the Laplacian of the green channel inside FOV (focus/blur)
+entropy_gray	quality	Shannon entropy of the grey-level histogram inside FOV (bits)
+contrast_rms_g	quality	RMS contrast of the green channel inside FOV (std/mean)
+overexp_frac	quality	Fraction of FOV pixels with grey >= 240
+underexp_frac	quality	Fraction of FOV pixels with grey <= 20
+od_x	anatomy	Optic-disc x position (brightest smoothed blob), normalised to FOV bbox [0,1]
+od_y	anatomy	Optic-disc y position, normalised to FOV bbox [0,1]
+od_right	anatomy	1 if the optic disc is in the right half of the FOV (eye laterality / flip proxy)
+vessel_density	anatomy	Fraction of FOV flagged as vessel (green-channel CLAHE black-hat, Otsu)
+bright_lesion_frac	lesion_proxy	Fraction of FOV (outside optic disc) with strong top-hat response: exudate / drusen proxy
+bright_lesion_blobs	lesion_proxy	Number of connected bright top-hat blobs (3-200 px) outside the optic disc
+dark_lesion_blobs	lesion_proxy	Number of small round dark blobs (black-hat, 3-80 px, compact): microaneurysm / haemorrhage proxy
+dark_lesion_frac	lesion_proxy	Area fraction of those dark compact blobs
+green_p99_minus_p50	lesion_proxy	99th minus 50th percentile of green inside FOV, excluding the optic disc (bright-spot strength)

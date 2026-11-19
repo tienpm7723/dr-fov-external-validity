@@ -1,0 +1,22 @@
+display_name	group	sens_g1@youden	sens_g2@youden	sens_g3@youden	sens_g4@youden	spec_g0@youden
+ViT-S/16 + frame-norm	Transformer (pretrained)	0.8	0.985	1.0	1.0	0.983
+ResNet18 + CLAHE	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+ViT-S/16 + CLAHE	Transformer (pretrained)	0.8	1.0	1.0	1.0	0.983
+ViT-S/16 + strong aug + LS	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.966
+ResNet18 + frame-norm	Kaggle benchmark	0.9	0.985	1.0	1.0	0.983
+YOLO26m-cls + CLAHE	YOLO26	0.85	1.0	1.0	1.0	0.983
+YOLO26m-cls	YOLO26	0.8	1.0	1.0	1.0	0.983
+ViT-S/16	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.983
+ViT-S/16 + 384 px	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.975
+YOLO26m-cls + frame-norm	YOLO26	0.75	1.0	1.0	0.95	0.983
+YOLO26m-cls + frame-norm + Ben	YOLO26	0.75	1.0	1.0	0.95	0.983
+ResNet18	Kaggle benchmark	0.8	1.0	1.0	1.0	0.983
+ResNet18 + strong aug + LS	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+ViT-S/16 + frame-norm + Ben	Transformer (pretrained)	0.85	1.0	1.0	1.0	0.966
+ViT-S/16 + Ben Graham	Transformer (pretrained)	0.85	0.985	1.0	1.0	0.975
+ResNet18 + 384 px	Kaggle benchmark	0.85	1.0	1.0	1.0	0.958
+ResNet18 + Ben Graham	Kaggle benchmark	0.85	1.0	1.0	1.0	0.983
+ResNet18 + frame-norm + Ben	Kaggle benchmark	0.85	1.0	1.0	1.0	0.958
+YOLO26m-cls + Ben Graham	YOLO26	0.85	1.0	1.0	1.0	0.975
+YOLO26m-cls + 384 px	YOLO26	0.8	1.0	1.0	0.95	0.983
+FOV geometry only (8 features)	Baseline	0.75	0.908	1.0	0.75	0.898

@@ -1,0 +1,618 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{graphicx}
+\usepackage{booktabs,longtable,array}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{xcolor}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\graphicspath{{figures/}}
+\newcommand{\pending}[1]{\textcolor{red!70!black}{[#1]}}
+
+\title{Binary detection of diabetic retinopathy on the Kaggle\\``Diagnosis of Diabetic Retinopathy'' dataset:\\
+a reproducible benchmark of Kaggle methods, YOLO26 and vision transformers\\with a shortcut-controlled evaluation}
+\author{\pending{Author name(s) and affiliation}}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We re-ran, under one protocol, the model families used in the public Kaggle notebooks for the
+``Diagnosis of Diabetic Retinopathy'' dataset (2{,}838 APTOS-2019 fundus photographs at
+$224\times224$ pixels, DR versus no DR), and compared them with the newest Ultralytics YOLO
+classification models (YOLO26) and with ImageNet-pretrained vision transformers (ViT, Swin).
+An analysis of 34 handcrafted image features on the training split showed that the shape of the
+image frame left by the camera and the export pipeline is a strong \emph{acquisition shortcut}:
+eight field-of-view geometry numbers alone reach a test AUC of 0.958.
+We therefore report, next to the standard test metrics, a full-frame subset in which frame shape
+carries no label information and the AUC gain of each model over the geometry-only score.
+All 18 pretrained models reached a test AUC of 0.987--0.995 and an accuracy of 96--98\%,
+and none differed significantly from the reference model (DenseNet121, chosen on the validation set);
+the dataset owner's from-scratch CNN (AUC 0.981) and a from-scratch ViT-B/16 (0.970) were lower.
+Every pretrained model added significant information beyond frame geometry
+($\Delta$AUC $+0.029$ to $+0.038$, all $p\le0.014$), so the networks do detect retinopathy,
+but almost all remaining errors are shared: three mild (grade~1) DR images whose lesions are not
+visible at $224\times224$ and two blurred no-DR images taken with a camera that mostly
+photographed DR patients. In a second phase, six changes to preprocessing, augmentation and input resolution
+on three backbones (ResNet18, ViT-S/16, YOLO26m-cls), three seeds of the configurations selected on the
+validation set, and mean-probability ensembles did not improve significantly on the benchmark: no change differed
+significantly from its baseline, seed-to-seed variation (up to 0.011 AUC) was as large as any effect, and the
+pre-specified 9-model ensemble (AUC 0.992, accuracy 97.8\%) misclassified only those five images.
+Frame normalisation removed most of the shortcut without loss of accuracy; Ben Graham preprocessing and
+upsampling to 384 pixels did not help.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Diabetic retinopathy (DR) is graded on fundus photographs with the five-level international clinical
+scale \citep{wilkinson2003}, and deep learning has matched specialists on referable-DR detection when trained on
+large, well-labelled data \citep{gulshan2016}. Small public datasets on Kaggle are widely used to
+compare architectures, but they rarely report uncertainty, use inconsistent splits and seldom check what the
+networks actually use to decide.
+
+This project had four aims:
+\begin{enumerate}
+  \item reproduce, under one controlled protocol, the methods used in the Kaggle notebooks for the
+        ``Diagnosis of Diabetic Retinopathy'' dataset \citep{darabi_dataset};
+  \item describe the training data in detail (34 image features) to understand what separates DR from no DR;
+  \item test the newest Ultralytics YOLO classifier (YOLO26-cls) \citep{ultralytics} and pretrained
+        vision transformers \citep{dosovitskiy2021,liu2021} against that benchmark;
+  \item test whether preprocessing, augmentation or input resolution improve on the benchmark, judged
+        both on the standard test set and on shortcut-controlled views.
+\end{enumerate}
+
+%=====================================================================
+\section{Data}
+%=====================================================================
+\subsection{Source and provenance}
+The dataset (Kaggle ID 4046394, version 2, MIT licence) is a Roboflow export of 2{,}838 of the 3{,}662
+labelled training images of the APTOS 2019 Blindness Detection competition \citep{aptos2019}, resized to
+$224\times224$ RGB JPEG. File names keep the APTOS image identifier, which allowed us to join every
+image to the original APTOS grade (0--4). For all 2{,}838 images the folder label equals
+\emph{No\_DR} = grade 0 and \emph{DR} = grades 1--4. Throughout this report DR is the positive class
+(label 1); note that the dataset author's notebook and any alphabetical folder loader code DR as 0.
+
+\subsection{Splits and labels}
+We kept the published train/valid/test split (Table~\ref{tab:dataset}). The classes are balanced
+(49.6\% DR overall) and the DR grade mix is similar across splits. The test set is small (231 images,
+113 DR): a 95\% confidence interval for an AUC near 0.99 is about $\pm0.01$ wide, which limits how small a
+difference between models can be detected.
+
+\begin{table}[H]
+\centering
+\caption{Images per split, APTOS grade and acquisition stratum. ``Full-frame'' = the fundus field of view
+fills the $224\times224$ frame (Section~\ref{sec:shortcut}).}
+\label{tab:dataset}
+\resizebox{\textwidth}{!}{\input{tables/tab_dataset.tex}}
+\end{table}
+
+\subsection{Integrity checks: duplicates and leakage}
+Perceptual hashes (pHash/dHash) produced thousands of false matches between different eyes photographed
+by the same camera, so we verified duplicates with a dedicated method: crop each image to its
+field of view (FOV), resize to $96\times96$, high-pass filter the green channel, keep the central disc and
+correlate all pairs (also against horizontally flipped copies). At a correlation threshold of 0.9 we found
+10 duplicate pairs involving 17 images, all DR, with no label conflicts (Figure~\ref{fig:dups}). Four pairs
+cross splits: two test images and two validation images also appear in the training set. All test
+results are therefore also reported with those two test images removed.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{eda_duplicate_verified.png}
+\caption{Verified duplicate pairs (FOV-aligned high-pass correlation $r\geq0.9$).}
+\label{fig:dups}
+\end{figure}
+
+%=====================================================================
+\section{Exploratory analysis of the training data}
+%=====================================================================
+\subsection{Feature extraction}
+For every image we computed 34 interpretable features in five groups (full definitions and statistics in
+Table~\ref{tab:features}, Appendix~\ref{app:features}):
+\begin{itemize}
+  \item \textbf{acquisition} (9): JPEG size, FOV area, bounding-box width, height, aspect ratio and centroid,
+        and whether the FOV is cut at the top/bottom or left/right;
+  \item \textbf{colour} (11): channel means and SDs, red/green ratio, HSV means and illumination unevenness;
+  \item \textbf{quality} (5): sharpness (Laplacian variance), entropy, RMS contrast, over- and under-exposure;
+  \item \textbf{anatomy} (4): optic-disc position and side, vessel density;
+  \item \textbf{lesion proxies} (5): bright (exudate-like) and small dark (microaneurysm/haemorrhage-like)
+        blob counts and areas, and bright-spot strength.
+\end{itemize}
+
+\subsection{Univariate differences between DR and no DR}
+On the training split, 33 of 34 features differed between DR and no DR after
+Benjamini--Hochberg correction \citep{benjamini1995} (Mann--Whitney test; effect size Cliff's $\delta$
+\citep{cliff1993}; Figure~\ref{fig:effects}). The strongest were the lesion proxies, as expected:
+DR images had more small dark blobs (median 9 vs 4; AUC 0.846, $\delta=+0.69$) and more bright blobs
+(17 vs 11; AUC 0.732). Two acquisition features, however, were almost as strong: the horizontal and vertical
+FOV centroid (AUC 0.815 and 0.211), together with the blue-channel SD (AUC 0.187), which also reflects the camera.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{eda_effect_sizes_train.pdf}
+\caption{Effect size (Cliff's $\delta$) of every feature for DR versus no DR on the training split,
+coloured by feature group. Positive values: higher in DR.}
+\label{fig:effects}
+\end{figure}
+
+\subsection{Handcrafted-feature baselines}
+Classifiers trained on the handcrafted features alone were already strong (Table~\ref{tab:featbase}).
+Gradient boosting on all 34 features reached a test AUC of 0.981 (accuracy 0.948), and the features
+\emph{without} any lesion information (acquisition, colour and quality) reached 0.977, higher than the
+anatomy and lesion features (0.912). Much of the label signal in this dataset is therefore not in
+the retina itself.
+
+\begin{table}[H]
+\centering
+\caption{Handcrafted-feature classifiers, fitted on the training split and evaluated on valid and test.}
+\label{tab:featbase}
+\resizebox{\textwidth}{!}{\input{tables/tab_feature_baselines.tex}}
+\end{table}
+
+\subsection{An acquisition shortcut}\label{sec:shortcut}
+Each original APTOS photograph was squashed or padded into a $224\times224$ square by the export, so
+the outline of the FOV (its width, height and position in the frame) records which camera and
+which original image size were used. These frame shapes are strongly tied to the label
+(Figure~\ref{fig:aspect}): frames such as $215\times224$ or $191\times224$ are almost all DR, frames such as
+$151\times201$ or $208\times224$ almost all no DR, and only full-frame $224\times224$ images contain both
+classes in quantity (train 27\% DR). A gradient-boosting model on eight FOV-geometry numbers alone reached a
+test AUC of \textbf{0.958} (accuracy 0.896); within the full-frame subset it still reached 0.835 because the FOV
+centroid and area still differ between cameras. This is a classic shortcut \citep{geirhos2020}, comparable to
+the hospital and scanner cues that radiography models exploit \citep{zech2018,degrave2021}. A model can
+score well on this test set by recognising the camera rather than the disease. All models were therefore
+evaluated with two shortcut-controlled views (Section~\ref{sec:eval}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.6\textwidth]{eda_fov_aspect_train.pdf}
+\caption{FOV aspect ratio (width/height) by class on the training split: distinct camera frame shapes are
+nearly pure DR or nearly pure no DR.}
+\label{fig:aspect}
+\end{figure}
+
+\subsection{Distribution shift between splits}
+Two-sample Kolmogorov--Smirnov tests found no feature that differed between train and valid or between
+train and test after FDR correction (all $q\approx1$), so the published split is a fair random split
+with the same shortcut present in every part.
+
+%=====================================================================
+\section{Kaggle notebooks on this dataset}
+%=====================================================================
+We listed all public notebooks attached to the dataset through the Kaggle API (52 notebooks; 51 could be
+downloaded) and parsed their code for architecture, framework, preprocessing and input size
+(Table~\ref{tab:kaggle}). The most-voted notebook (492 votes) is the dataset owner's own small PyTorch CNN.
+Transfer learning with Keras ImageNet backbones dominates the rest: MobileNet, VGG16/19, InceptionV3,
+ResNet50/152, DenseNet121 and EfficientNet. One notebook trains a ViT-B/16 from scratch.
+The Kaggle API returns notebook source code without cell outputs, so the scores the authors obtained could
+not be retrieved; only two notebooks state a test result in text (EfficientNet-B1 with Ben Graham
+preprocessing, 96.97\% accuracy; AlexNet/GoogLeNet from scratch, 92.6--93.9\%), and these claims are
+unverified. We therefore report our own re-runs as the benchmark.
+
+\begin{table}[H]
+\centering
+\caption{Architectures used in the 51 downloadable Kaggle notebooks for this dataset, and the
+models re-run here. A notebook can use several architectures.}
+\label{tab:kaggle}
+\resizebox{\textwidth}{!}{\input{tables/tab_kaggle_survey.tex}}
+\end{table}
+
+%=====================================================================
+\section{Methods}
+%=====================================================================
+\subsection{Common training protocol}
+All Kaggle-style transfer-learning models were trained with one protocol, so that differences reflect the
+architecture rather than the notebook:
+\begin{itemize}
+  \item timm \citep{timm} ImageNet-1k weights equivalent to the Keras applications used on Kaggle
+        (torchvision or TensorFlow ports), $224\times224$ input, the normalisation of each checkpoint;
+  \item AdamW \citep{loshchilov2019}, learning rate $3\times10^{-4}$ for the backbone ($1\times10^{-4}$ for the
+        VGGs, which have no batch normalisation) and $10\times$ for the new head, weight decay $10^{-4}$,
+        one warm-up epoch then cosine decay, batch 32, binary cross-entropy;
+  \item augmentation: horizontal and vertical flips, rotation $\pm15^\circ$, mild random resized crop;
+  \item at most 30 epochs with early stopping on validation AUC (patience 7); the checkpoint with the best
+        validation AUC is kept;
+  \item horizontal-flip test-time augmentation; seed 42.
+\end{itemize}
+The validation set was used only for checkpoint selection, threshold choice and (Phase 2) arm selection,
+never for training.
+
+\paragraph{Transformers.} ViT-S/16 and ViT-B/16 (ImageNet-21k pre-training, fine-tuned on ImageNet-1k
+\citep{steiner2022}) and Swin-T and Swin-S (ImageNet-22k $\rightarrow$ 1k) used the same protocol with the
+standard transformer fine-tuning settings (learning rate $10^{-4}$, weight decay 0.05).
+
+\paragraph{YOLO26.} YOLO26n/s/m-cls \citep{ultralytics} were trained with the Ultralytics trainer
+(its default optimiser and augmentation, including RandAugment and random erasing, plus vertical flips) at
+$224\times224$ for up to 50 epochs with patience 10; the best epoch is chosen by validation top-1 accuracy.
+Predictions use the same flip test-time augmentation.
+
+\paragraph{Faithful re-implementations.} The owner's CNN was rebuilt layer by layer (four
+conv--ReLU--max-pool blocks with 8/16/32/64 filters, a 100-unit dense layer, dropout 0.15; Adam
+$10^{-4}$, batch 64, 60 epochs, $255\times255$ input, flips and $\pm30^\circ$ rotation), with two bugs of the
+notebook fixed: dropout is disabled and no augmentation is applied at evaluation. The from-scratch ViT-B/16
+followed its notebook (Adam $3\times10^{-5}$, learning rate $\times0.7$ every epoch, batch 8); 25 epochs
+were run, because the learning rate is negligible after that.
+
+\begin{table}[H]
+\centering
+\caption{Phase 1 models: initial weights, optimiser, size and CPU training time (best epoch = epoch of
+the kept checkpoint).}
+\label{tab:models}
+\resizebox{\textwidth}{!}{\input{tables/tab_p1_models.tex}}
+\end{table}
+
+\subsection{Evaluation}\label{sec:eval}
+All metrics are computed on the test set with DR as the positive class.
+\begin{itemize}
+  \item \textbf{Standard view.} AUC with DeLong 95\% CI \citep{delong1988,sun2014}; accuracy, sensitivity,
+        specificity, F1, MCC and Brier score at a threshold of 0.5 and at the Youden threshold
+        \citep{youden1950} chosen on the validation set; stratified bootstrap 95\% CIs (2{,}000 resamples).
+        Paired comparisons against a reference model use the DeLong test (AUC) and the exact McNemar test
+        \citep{mcnemar1947} (errors at 0.5). The reference is the Kaggle-group model with the highest
+        \emph{validation} AUC (DenseNet121), so that it is not chosen on the test set.
+  \item \textbf{Shortcut-controlled views.} (a) AUC on the full-frame test subset ($n=107$, 27 DR), where every
+        image has the same $224\times224$ frame. (b) Gain over geometry: a logistic model combining the
+        geometry-only score and the model score is fitted on the validation set and applied to the test set; we
+        report its AUC minus the geometry-only AUC with a paired DeLong CI and $p$-value. A positive gain means
+        the model carries disease information that frame geometry does not.
+  \item \textbf{Clinical breakdown.} Sensitivity for each APTOS grade (1--4) and specificity on grade 0, at the
+        validation-chosen threshold.
+  \item \textbf{Leakage check.} AUC after removing the two test images that duplicate a training image.
+\end{itemize}
+
+\subsection{Phase 2: improvement arms}\label{sec:phase2methods}
+Phase 1 showed that the standard test metrics are saturated, so Phase 2 targets the shortcut-controlled
+views and mild DR. One backbone per family was chosen on the validation set: among models within 0.001 of the
+family's best validation AUC, the cheapest to train (ResNet18, ViT-S/16, YOLO26m-cls). Each was retrained with
+one change at a time (Figure~\ref{fig:preproc}):
+\begin{itemize}
+  \item \textbf{Ben Graham} local-average colour subtraction \citep{graham2015};
+  \item \textbf{CLAHE} on the lightness channel \citep{zuiderveld1994}, as used by \citet{islam2022};
+  \item \textbf{frame normalisation}: crop to the FOV, resize to $224\times224$ and apply one identical mask
+        to every image, which removes the frame-shape cue (Table~\ref{tab:fovnorm});
+  \item frame normalisation followed by Ben Graham;
+  \item \textbf{strong augmentation} (rotation up to $180^\circ$, colour jitter, crops) with label smoothing
+        0.1 \citep{szegedy2016} (not for YOLO, whose default pipeline is already strong);
+  \item \textbf{384-pixel input} (upsampled), so that small lesions span more pixels relative to the network
+        stride.
+\end{itemize}
+Every arm is compared with the baseline of the same backbone on the same test images (paired DeLong test,
+overall and on the full-frame subset). For each backbone, the arm with the highest validation full-frame AUC
+(ties within 0.001 broken by overall validation AUC) and the Phase 1 baseline were re-run with two more seeds
+(43, 44). Ensembles average the predicted probabilities, with nothing fitted: (i) the three seeds of each
+configuration; (ii) the selected arms of the three backbones, three seeds each (9 models); and (iii) as a
+control for the effect of ensembling itself, the three baselines, three seeds each. The selection rule and
+the ensembles were fixed before any Phase 2 test result was computed.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{preproc_examples.pdf}
+\caption{Preprocessing options on a DR image with a cropped $190\times224$ frame and a no-DR full-frame image.}
+\label{fig:preproc}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Does frame normalisation remove the shortcut? The eight geometry features were recomputed on the
+processed images and the geometry-only model refitted.}
+\label{tab:fovnorm}
+\input{tables/tab_fovnorm_check.tex}
+\end{table}
+
+\subsection{Compute and software}
+No GPU was available. All models were trained on CPU (AMD EPYC 7742) with each job pinned to 8 or 16
+dedicated physical cores. Phase 1 took 33.9 CPU-job-hours and Phase 2 53.9 (22.0 for the 17 arms and 31.9 for the
+10 seed runs, which were slowed by other users' jobs on the shared server). Software: Python 3.11, PyTorch 2.15 (CPU),
+timm 1.0.31, Ultralytics 8.4.203, scikit-learn 1.9.1, OpenCV 5.0.
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+\subsection{Phase 1 benchmark: standard view}
+All 18 pretrained models reached a test AUC between 0.987 and 0.995 and an accuracy of 96.1--97.8\% at the
+0.5 threshold (Table~\ref{tab:p1std}, Figure~\ref{fig:forest}a). The highest AUC was YOLO26n-cls
+(0.995, 95\% CI 0.989--1.000), followed by ResNet50 (0.994) and VGG19 (0.994), but none of the pretrained
+models differed significantly from the reference DenseNet121 (AUC 0.990; DeLong $p=0.089$--$0.981$;
+McNemar $p\geq0.375$). The YOLO26 models (0.988--0.995) and the pretrained transformers (0.987--0.992)
+therefore matched, but did not beat, the Kaggle CNNs. Bigger was not better: ViT-B/16 and Swin-S were no
+better than ViT-S/16 and Swin-T, and the 1.5\,M-parameter YOLO26n equalled 140\,M-parameter VGG19.
+Training from scratch was clearly worse: the owner's CNN reached 0.981 ($p=0.049$ vs reference;
+accuracy 95.2\%) and the from-scratch ViT-B/16 0.970 ($p=0.007$; accuracy 92.2\%), barely above the
+geometry-only score (0.958).
+
+\begin{table}[H]
+\centering
+\caption{Phase 1, standard view (test, $n=231$). Threshold metrics at 0.5. $p$: paired DeLong (AUC) and exact
+McNemar (errors) tests against DenseNet121.}
+\label{tab:p1std}
+\resizebox{\textwidth}{!}{\input{tables/tab_p1_standard.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p1_forest_auc.pdf}
+\caption{Phase 1 test AUC with 95\% CI: (a) all test images, (b) full-frame subset, (c) AUC gain over the
+geometry-only score. Dashed line: geometry-only model.}
+\label{fig:forest}
+\end{figure}
+
+\subsection{Phase 1: shortcut-controlled views}
+On the full-frame subset, where frame shape is uninformative, AUCs fell to 0.941--0.984 for the pretrained
+models but stayed far above the geometry-only score (0.835) (Table~\ref{tab:p1sc}, Figure~\ref{fig:forest}b).
+Every model added significant information beyond geometry (Figure~\ref{fig:forest}c): the gain was
+$+0.029$ to $+0.038$ AUC for the pretrained models (all $p\leq0.014$), $+0.023$ for the owner's CNN and
+$+0.016$ for the from-scratch ViT. The networks therefore learn retinal disease and not only the camera, but
+part of their apparent accuracy on the full test set comes from the frame. Removing the two duplicated
+test images changed no AUC by more than 0.001.
+
+\begin{table}[H]
+\centering
+\caption{Phase 1, shortcut-controlled views. Full-frame subset: $n=107$ (27 DR); sensitivity and specificity at
+the validation Youden threshold. Other-frame: $n=124$. $\Delta$AUC: stacked geometry + model score minus
+geometry alone (fitted on valid). Last column: AUC without the two test images duplicated in train.}
+\label{tab:p1sc}
+\resizebox{\textwidth}{!}{\input{tables/tab_p1_shortcut.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{p1_roc_best_by_group.pdf}
+\caption{Test ROC curves of the best model of each group (by validation AUC) and of the geometry-only
+model, on all test images and on the full-frame subset.}
+\label{fig:roc}
+\end{figure}
+
+\subsection{Phase 1: severity breakdown and shared errors}
+Sensitivity was essentially perfect for grades 2--4 (moderate, severe and proliferative DR; $\geq0.98$ for every
+pretrained model) but only 0.75--0.90 for grade~1 (mild DR, $n=20$) (Figure~\ref{fig:grades};
+Table~\ref{tab:p1grade} in the appendix). Specificity on grade~0 was 0.97--0.98.
+
+The errors were shared to a striking degree. Five test images were misclassified by at least 17 of the 18
+pretrained models (Figure~\ref{fig:hard}); 208 of the 231 test images were classified correctly by every model.
+Three of the five are mild-DR images with a full frame, the frame type that is mostly no DR; their mean predicted
+probability of DR was 0.005--0.08, and no lesion is visible at this resolution. The other two are blurred, dark
+no-DR images with a cropped frame, the frame type that is mostly DR (mean probability 0.91--0.95). The
+geometry-only model also misclassifies all five. These errors mark the ceiling of the dataset at
+$224\times224$: a different architecture is unlikely to fix them, whereas more image detail or cleaner labels might.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{p1_grade_sensitivity.pdf}
+\caption{Sensitivity by APTOS grade and specificity on grade 0, at each model's validation Youden threshold
+(test set; $n$ per grade in the header).}
+\label{fig:grades}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{p1_hard_cases.pdf}
+\caption{The five test images misclassified by at least 17 of the 18 pretrained models, with the mean
+predicted probability of DR across those models.}
+\label{fig:hard}
+\end{figure}
+
+\subsection{Phase 2: effect of each arm}\label{sec:phase2results}
+Table~\ref{tab:p2arms} and Figure~\ref{fig:p2arms} compare every arm with the baseline of the same backbone
+(seed 42). No arm changed the test AUC significantly: the differences ranged from $-0.009$ to $+0.005$ on all
+images and from $-0.036$ to $+0.024$ on the full-frame subset, and every paired DeLong $p$ was above 0.1.
+The direction of the effects was nevertheless consistent across backbones:
+\begin{itemize}
+  \item \textbf{Frame normalisation did not cost accuracy.} The test AUC changed by $+0.004$ for ResNet18 and
+        ViT-S/16 and by $-0.002$ for YOLO26m-cls, with full-frame gains of $+0.014$ and $+0.024$ for the first two.
+        Removing most of the frame cue from the input therefore does not lower performance: the networks do not
+        need the shortcut to reach an AUC of about 0.99. ViT-S/16 with frame normalisation had the highest test AUC
+        of the 17 arm runs (0.996; full-frame 0.985), but this ranking was observed on the test set and is within
+        noise (Section~\ref{sec:phase2seeds}).
+  \item \textbf{CLAHE} behaved like frame normalisation ($+0.003$ to $+0.005$ for ResNet18 and ViT-S/16, $+0.000$
+        for YOLO26m-cls).
+  \item \textbf{Ben Graham preprocessing lowered the AUC for all three backbones} ($-0.003$ to $-0.007$; full-frame
+        $-0.012$ to $-0.031$), alone or after frame normalisation. On these $224$-pixel exports the local-average
+        subtraction appears to remove more signal than it enhances.
+  \item \textbf{Upsampling to 384 pixels did not help} ($-0.001$ for ResNet18 and ViT-S/16, $-0.009$ for YOLO26m-cls)
+        and took roughly 2--8 times the CPU time of the baseline (timings on a shared server are approximate):
+        upsampling cannot add detail that the $224$-pixel export has lost.
+  \item \textbf{Strong augmentation with label smoothing} had no effect on ResNet18 ($-0.000$) and a small,
+        non-significant gain on ViT-S/16 ($+0.002$; full-frame $+0.022$).
+\end{itemize}
+Sensitivity for mild DR (grade~1) stayed at 0.75--0.90 for every arm, and the five images missed by nearly every
+Phase 1 model (Figure~\ref{fig:hard}) were each classified correctly by at most one of the 20 Phase 2 runs.
+
+\paragraph{Selection on the validation set.} Validation AUCs were saturated (0.993--0.999 overall and
+0.981--1.000 on the 233 full-frame validation images), so the selection signal was small: every arm's
+validation full-frame difference from its baseline was within $\pm0.007$, except YOLO26m-cls at 384 pixels
+($-0.018$, the only difference whose CI excluded zero; Figure~\ref{fig:p2arms}a). The pre-specified rule
+selected 384 pixels for ResNet18 ($+0.002$ on validation), strong augmentation with label smoothing for ViT-S/16
+($+0.005$), and the baseline for YOLO26m-cls, because every YOLO arm was lower on validation. Validation and
+test differences agreed moderately across the 17 arms (Spearman $\rho=0.62$, $p=0.008$), mostly because both
+identified the harmful arms; the positive effects were too small to rank on the validation set, and the arm
+selected for ResNet18 was slightly worse than its baseline on test.
+
+\begin{table}[H]
+\centering
+\caption{Phase 2 arms, seed 42 (test, $n=231$; full-frame (FF) $n=107$). Valid FF AUC: the selection criterion
+(validation full-frame subset, $n=233$). $\Delta$: arm minus the baseline of the same backbone, paired DeLong
+95\% CI and $p$. Sens.\ g1: sensitivity for mild DR ($n=20$) at the validation Youden threshold.
+$^\ast$Selected on validation.}
+\label{tab:p2arms}
+\resizebox{\textwidth}{!}{\input{tables/tab_p2_arms.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p2_arm_effects.pdf}
+\caption{Effect of each Phase 2 arm, as the AUC difference from the baseline of the same backbone (paired DeLong
+95\% CI; seed 42). (a) Validation full-frame subset, the selection criterion; (b) all test images; (c) full-frame
+test images. Diamonds: arm selected on validation (for YOLO26m-cls the baseline was selected).}
+\label{fig:p2arms}
+\end{figure}
+
+\subsection{Phase 2: seeds and ensembles}\label{sec:phase2seeds}
+\paragraph{Seed-to-seed variation was as large as the arm effects} (Table~\ref{tab:p2seeds},
+Figure~\ref{fig:p2seeds}). Across seeds 42, 43 and 44, the test AUC of one configuration varied by up to 0.011
+(standard deviation 0.002--0.006) and its full-frame AUC by up to 0.035 (standard deviation 0.008--0.017). The
+ResNet18 baseline alone ranged from 0.987 to 0.996: seed 44 reached a higher test AUC than any Phase 2 arm with
+nothing changed but the random seed. Two YOLO26m-cls seeds stopped after 11 epochs, because the Ultralytics
+trainer keeps the epoch with the best validation top-1 accuracy and that accuracy did not improve after the first
+epoch; their test AUCs were 0.992 and 0.981, against 0.992 for seed 42, which trained for 37 epochs.
+
+\paragraph{Neither selected arm beat its baseline.} For ResNet18 at 384 pixels, the paired difference from the
+baseline was $-0.001$, $+0.005$ and $-0.002$ for seeds 42, 43 and 44 (3-seed ensembles: $-0.001$, 95\% CI
+$-0.007$ to $+0.006$, $p=0.82$). For ViT-S/16 with strong augmentation and label smoothing it was $+0.002$,
+$+0.005$ and $-0.002$ (3-seed ensembles: $+0.005$, $-0.002$ to $+0.011$, $p=0.18$; full-frame $+0.022$,
+$-0.014$ to $+0.059$, $p=0.23$). This configuration had the highest mean test AUC over seeds
+($0.993\pm0.002$; full-frame $0.978\pm0.008$), and its 3-seed ensemble the highest AUC of the Phase 2 ensembles
+(0.995; full-frame 0.984), but the gain over the ViT-S/16 baseline is within noise.
+
+\paragraph{Ensembles did not add accuracy} (Table~\ref{tab:p2ens}). Each 3-seed ensemble had an AUC close to the
+mean of its members (0.990--0.995). The pre-specified ensemble of the selected arms (9 models; AUC 0.992,
+95\% CI 0.982--1.000) did not differ from DenseNet121 (AUC 0.990, $p=0.25$) or from the ensemble of the baselines
+($+0.002$, 95\% CI $-0.001$ to $+0.005$, $p=0.19$; full-frame $+0.008$, $p=0.25$). At a threshold of 0.5, both
+9-model ensembles misclassified exactly five test images (accuracy 97.8\%, sensitivity 0.973, specificity 0.983),
+and these were the same five images that nearly every Phase 1 model misclassified (Figure~\ref{fig:hard}).
+Averaging models cannot remove errors that every model makes.
+
+\paragraph{Threshold.} The threshold chosen on the validation set (Youden) did not improve on 0.5: test accuracy
+at the Youden threshold was equal to that at 0.5 for six of the seven ensembles and lower for the ensemble of the
+selected arms (0.970 vs 0.978). Because the validation set is almost perfectly separated, the Youden threshold is
+poorly determined (0.17--0.50 across the ensembles), and 0.5 is the safer default on this dataset.
+
+\begin{table}[H]
+\centering
+\caption{Seed variation of the Phase 2 finalists (test). Mean $\pm$ standard deviation over seeds 42, 43 and 44;
+Ens.: mean-probability ensemble of the three seeds. FF: full-frame subset ($n=107$). $^\ast$Selected on validation
+(for YOLO26m-cls the baseline was selected).}
+\label{tab:p2seeds}
+\resizebox{\textwidth}{!}{\input{tables/tab_p2_seeds.tex}}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{p2_seeds.pdf}
+\caption{Test AUC of each Phase 2 finalist for seeds 42, 43 and 44 (circles) and of the mean-probability ensembles
+(diamonds), on all test images (a) and on the full-frame subset (b). The two bottom rows are 9-model ensembles
+across the three backbones. Dashed line: DenseNet121, the Phase 1 reference.}
+\label{fig:p2seeds}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Ensembles (test, $n=231$). Accuracy, sensitivity and specificity at 0.5 and at the Youden threshold chosen
+on the validation set (Thr.). FF AUC: full-frame subset. $p_\mathrm{DeLong}$: paired test against DenseNet121, except
+$^\dagger$ against the 3-seed ensemble of the same backbone's baseline.}
+\label{tab:p2ens}
+\resizebox{\textwidth}{!}{\input{tables/tab_p2_ensembles.tex}}
+\end{table}
+
+%=====================================================================
+\section{Discussion}
+%=====================================================================
+\paragraph{The benchmark is saturated.} On this dataset every pretrained architecture, from a 1.5\,M-parameter
+YOLO26n to a 140\,M-parameter VGG19, reaches a test AUC of about 0.99, and the 231-image test set cannot tell
+them apart. Rankings of architectures on this dataset, including those in public notebooks, should therefore
+be read as noise unless they come with confidence intervals and paired tests. The two models that did fall
+behind were trained from scratch, which with about 2{,}000 images is the expected outcome.
+
+\paragraph{YOLO26 and transformers.} The newest YOLO classifiers and the pretrained transformers were as good as
+the best Kaggle CNNs but not better. YOLO26n is attractive in practice (1.5\,M parameters, 13 minutes of CPU
+training), but its top rank is within noise.
+
+\paragraph{The acquisition shortcut.} Frame geometry predicts the label with AUC 0.958 because the export kept
+camera-specific frame shapes and different cameras contributed different proportions of DR. Models can and
+partly do use this cue; their full-frame AUC is 0.01--0.05 lower than their overall AUC. Because the cue is
+present equally in all three splits (no shift), it inflates the published test performance without being
+detectable by a standard train/valid/test evaluation. It would not transfer to a clinic using one camera.
+The two shortcut-controlled views used here are cheap to compute and should accompany any result on
+this dataset.
+
+\paragraph{What Phase 2 changed.} None of the pre-specified changes improved on the benchmark beyond noise, and the
+largest lesson is about noise itself: retraining the same configuration with another seed moved the test AUC by up to
+0.011 and the full-frame AUC by up to 0.035, as much as any preprocessing or augmentation choice. Single-run
+comparisons of preprocessing pipelines, which are common in public notebooks, cannot be trusted on this dataset.
+Three practical conclusions still hold. First, frame normalisation removed most of the frame-shape cue at no cost
+in accuracy; a model trained on normalised frames is less able to rely on the camera, so it is the better default for
+anyone who wants to apply the model elsewhere, even though its full-frame gain was not significant here. Second,
+Ben Graham preprocessing, popular since the 2015 Kaggle DR competition \citep{graham2015}, consistently lowered
+the AUC on these 224-pixel exports, and upsampling to 384 pixels added cost without benefit; both point to the
+resolution of the export as the ceiling. Third, ensembles do not help when the models share their errors: every
+ensemble misclassified the same five images, and six of the seven made no other error. Finally, with a validation AUC of about 0.999, selecting among arms on the
+validation set is largely a coin toss for the positive effects; a harder or larger validation set, or
+cross-validation, would be needed to tune preprocessing on this dataset.
+
+\paragraph{Mild DR is the real limitation.} Grade 1 is defined by microaneurysms only, which span one or two
+pixels after the original photographs (typically 2{,}000--3{,}000 pixels wide) were reduced to 224 pixels.
+The three mild-DR images missed by nearly every model show no visible lesion. Using the original-resolution
+APTOS images would probably help more than any change of architecture, but would change the dataset.
+
+\paragraph{Comparison with the literature.} \citet{islam2022} reported 98.36\% accuracy and an AUC of 0.985 for
+binary APTOS 2019 with CLAHE and an Xception encoder trained with supervised contrastive learning, and a
+single-author preprint \citep{ahmed2025} reported 98.9\% accuracy and an AUC of 0.994 with ResNet34. Both used
+their own splits of all 3{,}662 APTOS images at a different resolution, so the numbers are not comparable with
+ours; our best models are in the same range (accuracy 97.8\%, AUC 0.995), with confidence intervals that
+include those values.
+
+\paragraph{Limitations.} (i) Small test set: differences below about 0.01 AUC cannot be detected. (ii) One
+seed per model in Phase 1 and for the Phase 2 arms; seed variation, quantified for the Phase 2 finalists, was as
+large as the differences between architectures in Phase 1, so those rankings are not stable. (iii) A uniform
+protocol replaces each notebook's own hyperparameters, so our numbers measure the architectures, not the
+notebooks. (iv) Kaggle-reported scores could not be retrieved. (v) Labels are single APTOS grades, which are
+known to be noisy for mild DR. (vi) No external test set (for example Messidor-2) was used, so generalisation
+to other cameras is untested; the shortcut analysis suggests it would be lower.
+
+%=====================================================================
+\section{Conclusions}
+%=====================================================================
+Pretrained CNNs, YOLO26 and vision transformers all reach a test AUC of about 0.99 on this dataset and are
+statistically indistinguishable; from-scratch models are worse. The dataset contains a strong frame-geometry
+shortcut (AUC 0.958 on its own), and model performance on full-frame images (AUC 0.94--0.98) is the more honest
+estimate of disease detection. The remaining errors concentrate on mild DR at low resolution.
+Preprocessing (Ben Graham, CLAHE, frame normalisation), strong augmentation with label smoothing, 384-pixel input,
+extra seeds and ensembles did not improve significantly on the benchmark; seed-to-seed variation was as large as their
+effects. Frame normalisation is recommended because it removes most of the shortcut without loss of accuracy; Ben
+Graham preprocessing and upsampling should be avoided at this resolution. The best ensembles reach 97.8\% accuracy
+and fail only on five images that nearly every model misclassifies, so further gains will probably need the
+original-resolution photographs or better labels for mild DR rather than a different model.
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\appendix
+%=====================================================================
+\section{Feature dictionary}\label{app:features}
+%=====================================================================
+{\footnotesize
+\input{tables/tab_features.tex}
+}
+
+\section{Severity breakdown (Phase 1)}
+\begin{table}[H]
+\centering
+\caption{Phase 1 accuracy and per-grade sensitivity at each model's validation Youden threshold (test set;
+grade 1 $n=20$, grade 2 $n=65$, grade 3 $n=8$, grade 4 $n=20$, grade 0 $n=118$).}
+\label{tab:p1grade}
+\resizebox{\textwidth}{!}{\input{tables/tab_p1_grade.tex}}
+\end{table}
+
+\section{Reproducibility}
+{\sloppy All code is in \texttt{scripts/} of the project directory: feature extraction
+(\texttt{01\_eda\_features.py}), duplicate verification (\texttt{02\_dup\_verify.py}), shortcut analysis
+(\texttt{03\_shortcut\_check.py}), APTOS grades (\texttt{04\_grades.py}), Kaggle notebook survey
+(\texttt{06}, \texttt{07}), preprocessing (\texttt{preprocess.py}, \texttt{08\_preprocess\_data.py}),
+training (\texttt{train\_timm.py}, \texttt{train\_yolo\_cls.py}), evaluation (\texttt{evaluate.py}),
+finalist selection (\texttt{select\_finalists.py}), ensembles (\texttt{09\_phase2\_ensembles.py}), the
+Phase 2 summary (\texttt{10\_phase2\_summary.py}), job scheduling (\texttt{queue\_runner.py},
+\texttt{launch\_when\_idle.sh}) and the tables and figures of this report (\texttt{make\_report\_assets.py}).
+Job lists are \texttt{jobs\_phase2.tsv} and \texttt{jobs\_phase2\_seeds.tsv}; the evaluation registries are
+\texttt{results/registry\_phase1.tsv} and \texttt{results/registry\_phase2\_final.tsv}. Per-image predictions of every model are in
+\texttt{results/*/test\_predictions\_all\_models.csv}; the conda environment is in \texttt{env/environment.yml}.\par}
+
+\end{document}
