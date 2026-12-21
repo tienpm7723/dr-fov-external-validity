@@ -1,0 +1,12 @@
+run	trial	label	backbone	seed
+bench_resnet18_s1	T0	baseline	resnet18	1
+bench_resnet50_s1	T0	baseline	resnet50	1
+bench_densenet121_s1	T0	baseline	densenet121	1
+bench_effnet_b0_s1	T0	baseline	effnet_b0	1
+bench_effnet_b3_s1	T0	baseline	effnet_b3	1
+bench_mobilenetv3_s1	T0	baseline	mobilenetv3	1
+bench_convnext_t_s1	T0	baseline	convnext_t	1
+bench_vit_s16_s1	T0	baseline	vit_s16	1
+bench_swin_t_s1	T0	baseline	swin_t	1
+bench_yolo26n_s1	T0	baseline	yolo26n	1
+bench_yolo26s_s1	T0	baseline	yolo26s	1

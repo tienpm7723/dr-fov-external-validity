@@ -1,0 +1,136 @@
+run	trial	label	backbone	seed	use_tta
+s3_resnet50_t0_s11	T0	baseline	resnet50	11	0
+s3_resnet50_f_fov_s11	F	FOV-cropped input	resnet50	11	0
+s3_resnet50_d_ddr_s11	D	second source (DDR)	resnet50	11	0
+s3_resnet50_fd_fovddr_s11	FD	FOV-cropped input + DDR	resnet50	11	0
+s3_effnet_b0_t0_s11	T0	baseline	effnet_b0	11	0
+s3_effnet_b0_f_fov_s11	F	FOV-cropped input	effnet_b0	11	0
+s3_effnet_b0_d_ddr_s11	D	second source (DDR)	effnet_b0	11	0
+s3_effnet_b0_fd_fovddr_s11	FD	FOV-cropped input + DDR	effnet_b0	11	0
+s3_swin_t_t0_s11	T0	baseline	swin_t	11	0
+s3_swin_t_f_fov_s11	F	FOV-cropped input	swin_t	11	0
+s3_swin_t_d_ddr_s11	D	second source (DDR)	swin_t	11	0
+s3_swin_t_fd_fovddr_s11	FD	FOV-cropped input + DDR	swin_t	11	0
+s3_resnet50_t0_s12	T0	baseline	resnet50	12	0
+s3_resnet50_f_fov_s12	F	FOV-cropped input	resnet50	12	0
+s3_resnet50_d_ddr_s12	D	second source (DDR)	resnet50	12	0
+s3_resnet50_fd_fovddr_s12	FD	FOV-cropped input + DDR	resnet50	12	0
+s3_effnet_b0_t0_s12	T0	baseline	effnet_b0	12	0
+s3_effnet_b0_f_fov_s12	F	FOV-cropped input	effnet_b0	12	0
+s3_effnet_b0_d_ddr_s12	D	second source (DDR)	effnet_b0	12	0
+s3_effnet_b0_fd_fovddr_s12	FD	FOV-cropped input + DDR	effnet_b0	12	0
+s3_swin_t_t0_s12	T0	baseline	swin_t	12	0
+s3_swin_t_f_fov_s12	F	FOV-cropped input	swin_t	12	0
+s3_swin_t_d_ddr_s12	D	second source (DDR)	swin_t	12	0
+s3_swin_t_fd_fovddr_s12	FD	FOV-cropped input + DDR	swin_t	12	0
+s3_resnet50_t0_s13	T0	baseline	resnet50	13	0
+s3_resnet50_f_fov_s13	F	FOV-cropped input	resnet50	13	0
+s3_resnet50_d_ddr_s13	D	second source (DDR)	resnet50	13	0
+s3_resnet50_fd_fovddr_s13	FD	FOV-cropped input + DDR	resnet50	13	0
+s3_effnet_b0_t0_s13	T0	baseline	effnet_b0	13	0
+s3_effnet_b0_f_fov_s13	F	FOV-cropped input	effnet_b0	13	0
+s3_effnet_b0_d_ddr_s13	D	second source (DDR)	effnet_b0	13	0
+s3_effnet_b0_fd_fovddr_s13	FD	FOV-cropped input + DDR	effnet_b0	13	0
+s3_swin_t_t0_s13	T0	baseline	swin_t	13	0
+s3_swin_t_f_fov_s13	F	FOV-cropped input	swin_t	13	0
+s3_swin_t_d_ddr_s13	D	second source (DDR)	swin_t	13	0
+s3_swin_t_fd_fovddr_s13	FD	FOV-cropped input + DDR	swin_t	13	0
+s3_resnet50_t0_s14	T0	baseline	resnet50	14	0
+s3_resnet50_f_fov_s14	F	FOV-cropped input	resnet50	14	0
+s3_resnet50_d_ddr_s14	D	second source (DDR)	resnet50	14	0
+s3_resnet50_fd_fovddr_s14	FD	FOV-cropped input + DDR	resnet50	14	0
+s3_effnet_b0_t0_s14	T0	baseline	effnet_b0	14	0
+s3_effnet_b0_f_fov_s14	F	FOV-cropped input	effnet_b0	14	0
+s3_effnet_b0_d_ddr_s14	D	second source (DDR)	effnet_b0	14	0
+s3_effnet_b0_fd_fovddr_s14	FD	FOV-cropped input + DDR	effnet_b0	14	0
+s3_swin_t_t0_s14	T0	baseline	swin_t	14	0
+s3_swin_t_f_fov_s14	F	FOV-cropped input	swin_t	14	0
+s3_swin_t_d_ddr_s14	D	second source (DDR)	swin_t	14	0
+s3_swin_t_fd_fovddr_s14	FD	FOV-cropped input + DDR	swin_t	14	0
+s3_resnet50_t0_s15	T0	baseline	resnet50	15	0
+s3_resnet50_f_fov_s15	F	FOV-cropped input	resnet50	15	0
+s3_resnet50_d_ddr_s15	D	second source (DDR)	resnet50	15	0
+s3_resnet50_fd_fovddr_s15	FD	FOV-cropped input + DDR	resnet50	15	0
+s3_effnet_b0_t0_s15	T0	baseline	effnet_b0	15	0
+s3_effnet_b0_f_fov_s15	F	FOV-cropped input	effnet_b0	15	0
+s3_effnet_b0_d_ddr_s15	D	second source (DDR)	effnet_b0	15	0
+s3_effnet_b0_fd_fovddr_s15	FD	FOV-cropped input + DDR	effnet_b0	15	0
+s3_swin_t_t0_s15	T0	baseline	swin_t	15	0
+s3_swin_t_f_fov_s15	F	FOV-cropped input	swin_t	15	0
+s3_swin_t_d_ddr_s15	D	second source (DDR)	swin_t	15	0
+s3_swin_t_fd_fovddr_s15	FD	FOV-cropped input + DDR	swin_t	15	0
+s3_resnet50_t0_s16	T0	baseline	resnet50	16	0
+s3_resnet50_f_fov_s16	F	FOV-cropped input	resnet50	16	0
+s3_resnet50_d_ddr_s16	D	second source (DDR)	resnet50	16	0
+s3_resnet50_fd_fovddr_s16	FD	FOV-cropped input + DDR	resnet50	16	0
+s3_effnet_b0_t0_s16	T0	baseline	effnet_b0	16	0
+s3_effnet_b0_f_fov_s16	F	FOV-cropped input	effnet_b0	16	0
+s3_effnet_b0_d_ddr_s16	D	second source (DDR)	effnet_b0	16	0
+s3_effnet_b0_fd_fovddr_s16	FD	FOV-cropped input + DDR	effnet_b0	16	0
+s3_swin_t_t0_s16	T0	baseline	swin_t	16	0
+s3_swin_t_f_fov_s16	F	FOV-cropped input	swin_t	16	0
+s3_swin_t_d_ddr_s16	D	second source (DDR)	swin_t	16	0
+s3_swin_t_fd_fovddr_s16	FD	FOV-cropped input + DDR	swin_t	16	0
+s3_resnet50_t0_s17	T0	baseline	resnet50	17	0
+s3_resnet50_f_fov_s17	F	FOV-cropped input	resnet50	17	0
+s3_resnet50_d_ddr_s17	D	second source (DDR)	resnet50	17	0
+s3_resnet50_fd_fovddr_s17	FD	FOV-cropped input + DDR	resnet50	17	0
+s3_effnet_b0_t0_s17	T0	baseline	effnet_b0	17	0
+s3_effnet_b0_f_fov_s17	F	FOV-cropped input	effnet_b0	17	0
+s3_effnet_b0_d_ddr_s17	D	second source (DDR)	effnet_b0	17	0
+s3_effnet_b0_fd_fovddr_s17	FD	FOV-cropped input + DDR	effnet_b0	17	0
+s3_swin_t_t0_s17	T0	baseline	swin_t	17	0
+s3_swin_t_f_fov_s17	F	FOV-cropped input	swin_t	17	0
+s3_swin_t_d_ddr_s17	D	second source (DDR)	swin_t	17	0
+s3_swin_t_fd_fovddr_s17	FD	FOV-cropped input + DDR	swin_t	17	0
+s3_resnet50_t0_s18	T0	baseline	resnet50	18	0
+s3_resnet50_f_fov_s18	F	FOV-cropped input	resnet50	18	0
+s3_resnet50_d_ddr_s18	D	second source (DDR)	resnet50	18	0
+s3_resnet50_fd_fovddr_s18	FD	FOV-cropped input + DDR	resnet50	18	0
+s3_effnet_b0_t0_s18	T0	baseline	effnet_b0	18	0
+s3_effnet_b0_f_fov_s18	F	FOV-cropped input	effnet_b0	18	0
+s3_effnet_b0_d_ddr_s18	D	second source (DDR)	effnet_b0	18	0
+s3_effnet_b0_fd_fovddr_s18	FD	FOV-cropped input + DDR	effnet_b0	18	0
+s3_swin_t_t0_s18	T0	baseline	swin_t	18	0
+s3_swin_t_f_fov_s18	F	FOV-cropped input	swin_t	18	0
+s3_swin_t_d_ddr_s18	D	second source (DDR)	swin_t	18	0
+s3_swin_t_fd_fovddr_s18	FD	FOV-cropped input + DDR	swin_t	18	0
+s3_resnet50_t0_s19	T0	baseline	resnet50	19	0
+s3_resnet50_f_fov_s19	F	FOV-cropped input	resnet50	19	0
+s3_resnet50_d_ddr_s19	D	second source (DDR)	resnet50	19	0
+s3_resnet50_fd_fovddr_s19	FD	FOV-cropped input + DDR	resnet50	19	0
+s3_effnet_b0_t0_s19	T0	baseline	effnet_b0	19	0
+s3_effnet_b0_f_fov_s19	F	FOV-cropped input	effnet_b0	19	0
+s3_effnet_b0_d_ddr_s19	D	second source (DDR)	effnet_b0	19	0
+s3_effnet_b0_fd_fovddr_s19	FD	FOV-cropped input + DDR	effnet_b0	19	0
+s3_swin_t_t0_s19	T0	baseline	swin_t	19	0
+s3_swin_t_f_fov_s19	F	FOV-cropped input	swin_t	19	0
+s3_swin_t_d_ddr_s19	D	second source (DDR)	swin_t	19	0
+s3_swin_t_fd_fovddr_s19	FD	FOV-cropped input + DDR	swin_t	19	0
+s3_resnet50_t0_s20	T0	baseline	resnet50	20	0
+s3_resnet50_f_fov_s20	F	FOV-cropped input	resnet50	20	0
+s3_resnet50_d_ddr_s20	D	second source (DDR)	resnet50	20	0
+s3_resnet50_fd_fovddr_s20	FD	FOV-cropped input + DDR	resnet50	20	0
+s3_effnet_b0_t0_s20	T0	baseline	effnet_b0	20	0
+s3_effnet_b0_f_fov_s20	F	FOV-cropped input	effnet_b0	20	0
+s3_effnet_b0_d_ddr_s20	D	second source (DDR)	effnet_b0	20	0
+s3_effnet_b0_fd_fovddr_s20	FD	FOV-cropped input + DDR	effnet_b0	20	0
+s3_swin_t_t0_s20	T0	baseline	swin_t	20	0
+s3_swin_t_f_fov_s20	F	FOV-cropped input	swin_t	20	0
+s3_swin_t_d_ddr_s20	D	second source (DDR)	swin_t	20	0
+s3_swin_t_fd_fovddr_s20	FD	FOV-cropped input + DDR	swin_t	20	0
+s3_resnet50_t0_s21	T0	baseline	resnet50	21	0
+s3_effnet_b0_t0_s21	T0	baseline	effnet_b0	21	0
+s3_swin_t_t0_s21	T0	baseline	swin_t	21	0
+s3_resnet50_t0_s22	T0	baseline	resnet50	22	0
+s3_effnet_b0_t0_s22	T0	baseline	effnet_b0	22	0
+s3_swin_t_t0_s22	T0	baseline	swin_t	22	0
+s3_resnet50_t0_s23	T0	baseline	resnet50	23	0
+s3_effnet_b0_t0_s23	T0	baseline	effnet_b0	23	0
+s3_swin_t_t0_s23	T0	baseline	swin_t	23	0
+s3_resnet50_t0_s24	T0	baseline	resnet50	24	0
+s3_effnet_b0_t0_s24	T0	baseline	effnet_b0	24	0
+s3_swin_t_t0_s24	T0	baseline	swin_t	24	0
+s3_resnet50_t0_s25	T0	baseline	resnet50	25	0
+s3_effnet_b0_t0_s25	T0	baseline	effnet_b0	25	0
+s3_swin_t_t0_s25	T0	baseline	swin_t	25	0

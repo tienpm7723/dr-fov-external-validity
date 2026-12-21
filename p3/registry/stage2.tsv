@@ -1,0 +1,106 @@
+run	trial	label	backbone	seed	use_tta
+s2_resnet50_t0_s1	T0	baseline	resnet50	1	0
+s2_resnet50_t0_s1	T11	test-time augmentation	resnet50	1	1
+s2_resnet50_t12_lpft_s1	T12	LP-FT	resnet50	1	0
+s2_resnet50_t6_rw1_s1	T6	camera reweighting, APTOS only	resnet50	1	0
+s2_resnet50_t4_fundusaug_s1	T4	fundus augmentation	resnet50	1	0
+s2_resnet50_t10_ddr_s1	T10	second source (DDR)	resnet50	1	0
+s2_resnet50_c1_lpft_rw_s1	C1	combination: LP-FT + camera reweighting (+TTA)	resnet50	1	1
+s2_effnet_b0_t0_s1	T0	baseline	effnet_b0	1	0
+s2_effnet_b0_t0_s1	T11	test-time augmentation	effnet_b0	1	1
+s2_effnet_b0_t12_lpft_s1	T12	LP-FT	effnet_b0	1	0
+s2_effnet_b0_t6_rw1_s1	T6	camera reweighting, APTOS only	effnet_b0	1	0
+s2_effnet_b0_t4_fundusaug_s1	T4	fundus augmentation	effnet_b0	1	0
+s2_effnet_b0_t10_ddr_s1	T10	second source (DDR)	effnet_b0	1	0
+s2_effnet_b0_c1_lpft_rw_s1	C1	combination: LP-FT + camera reweighting (+TTA)	effnet_b0	1	1
+s2_swin_t_t0_s1	T0	baseline	swin_t	1	0
+s2_swin_t_t0_s1	T11	test-time augmentation	swin_t	1	1
+s2_swin_t_t12_lpft_s1	T12	LP-FT	swin_t	1	0
+s2_swin_t_t6_rw1_s1	T6	camera reweighting, APTOS only	swin_t	1	0
+s2_swin_t_t4_fundusaug_s1	T4	fundus augmentation	swin_t	1	0
+s2_swin_t_t10_ddr_s1	T10	second source (DDR)	swin_t	1	0
+s2_swin_t_c1_lpft_rw_s1	C1	combination: LP-FT + camera reweighting (+TTA)	swin_t	1	1
+s2_resnet50_t0_s2	T0	baseline	resnet50	2	0
+s2_resnet50_t0_s2	T11	test-time augmentation	resnet50	2	1
+s2_resnet50_t12_lpft_s2	T12	LP-FT	resnet50	2	0
+s2_resnet50_t6_rw1_s2	T6	camera reweighting, APTOS only	resnet50	2	0
+s2_resnet50_t4_fundusaug_s2	T4	fundus augmentation	resnet50	2	0
+s2_resnet50_t10_ddr_s2	T10	second source (DDR)	resnet50	2	0
+s2_resnet50_c1_lpft_rw_s2	C1	combination: LP-FT + camera reweighting (+TTA)	resnet50	2	1
+s2_effnet_b0_t0_s2	T0	baseline	effnet_b0	2	0
+s2_effnet_b0_t0_s2	T11	test-time augmentation	effnet_b0	2	1
+s2_effnet_b0_t12_lpft_s2	T12	LP-FT	effnet_b0	2	0
+s2_effnet_b0_t6_rw1_s2	T6	camera reweighting, APTOS only	effnet_b0	2	0
+s2_effnet_b0_t4_fundusaug_s2	T4	fundus augmentation	effnet_b0	2	0
+s2_effnet_b0_t10_ddr_s2	T10	second source (DDR)	effnet_b0	2	0
+s2_effnet_b0_c1_lpft_rw_s2	C1	combination: LP-FT + camera reweighting (+TTA)	effnet_b0	2	1
+s2_swin_t_t0_s2	T0	baseline	swin_t	2	0
+s2_swin_t_t0_s2	T11	test-time augmentation	swin_t	2	1
+s2_swin_t_t12_lpft_s2	T12	LP-FT	swin_t	2	0
+s2_swin_t_t6_rw1_s2	T6	camera reweighting, APTOS only	swin_t	2	0
+s2_swin_t_t4_fundusaug_s2	T4	fundus augmentation	swin_t	2	0
+s2_swin_t_t10_ddr_s2	T10	second source (DDR)	swin_t	2	0
+s2_swin_t_c1_lpft_rw_s2	C1	combination: LP-FT + camera reweighting (+TTA)	swin_t	2	1
+s2_resnet50_t0_s3	T0	baseline	resnet50	3	0
+s2_resnet50_t0_s3	T11	test-time augmentation	resnet50	3	1
+s2_resnet50_t12_lpft_s3	T12	LP-FT	resnet50	3	0
+s2_resnet50_t6_rw1_s3	T6	camera reweighting, APTOS only	resnet50	3	0
+s2_resnet50_t4_fundusaug_s3	T4	fundus augmentation	resnet50	3	0
+s2_resnet50_t10_ddr_s3	T10	second source (DDR)	resnet50	3	0
+s2_resnet50_c1_lpft_rw_s3	C1	combination: LP-FT + camera reweighting (+TTA)	resnet50	3	1
+s2_effnet_b0_t0_s3	T0	baseline	effnet_b0	3	0
+s2_effnet_b0_t0_s3	T11	test-time augmentation	effnet_b0	3	1
+s2_effnet_b0_t12_lpft_s3	T12	LP-FT	effnet_b0	3	0
+s2_effnet_b0_t6_rw1_s3	T6	camera reweighting, APTOS only	effnet_b0	3	0
+s2_effnet_b0_t4_fundusaug_s3	T4	fundus augmentation	effnet_b0	3	0
+s2_effnet_b0_t10_ddr_s3	T10	second source (DDR)	effnet_b0	3	0
+s2_effnet_b0_c1_lpft_rw_s3	C1	combination: LP-FT + camera reweighting (+TTA)	effnet_b0	3	1
+s2_swin_t_t0_s3	T0	baseline	swin_t	3	0
+s2_swin_t_t0_s3	T11	test-time augmentation	swin_t	3	1
+s2_swin_t_t12_lpft_s3	T12	LP-FT	swin_t	3	0
+s2_swin_t_t6_rw1_s3	T6	camera reweighting, APTOS only	swin_t	3	0
+s2_swin_t_t4_fundusaug_s3	T4	fundus augmentation	swin_t	3	0
+s2_swin_t_t10_ddr_s3	T10	second source (DDR)	swin_t	3	0
+s2_swin_t_c1_lpft_rw_s3	C1	combination: LP-FT + camera reweighting (+TTA)	swin_t	3	1
+s2_resnet50_t0_s4	T0	baseline	resnet50	4	0
+s2_resnet50_t0_s4	T11	test-time augmentation	resnet50	4	1
+s2_resnet50_t12_lpft_s4	T12	LP-FT	resnet50	4	0
+s2_resnet50_t6_rw1_s4	T6	camera reweighting, APTOS only	resnet50	4	0
+s2_resnet50_t4_fundusaug_s4	T4	fundus augmentation	resnet50	4	0
+s2_resnet50_t10_ddr_s4	T10	second source (DDR)	resnet50	4	0
+s2_resnet50_c1_lpft_rw_s4	C1	combination: LP-FT + camera reweighting (+TTA)	resnet50	4	1
+s2_effnet_b0_t0_s4	T0	baseline	effnet_b0	4	0
+s2_effnet_b0_t0_s4	T11	test-time augmentation	effnet_b0	4	1
+s2_effnet_b0_t12_lpft_s4	T12	LP-FT	effnet_b0	4	0
+s2_effnet_b0_t6_rw1_s4	T6	camera reweighting, APTOS only	effnet_b0	4	0
+s2_effnet_b0_t4_fundusaug_s4	T4	fundus augmentation	effnet_b0	4	0
+s2_effnet_b0_t10_ddr_s4	T10	second source (DDR)	effnet_b0	4	0
+s2_effnet_b0_c1_lpft_rw_s4	C1	combination: LP-FT + camera reweighting (+TTA)	effnet_b0	4	1
+s2_swin_t_t0_s4	T0	baseline	swin_t	4	0
+s2_swin_t_t0_s4	T11	test-time augmentation	swin_t	4	1
+s2_swin_t_t12_lpft_s4	T12	LP-FT	swin_t	4	0
+s2_swin_t_t6_rw1_s4	T6	camera reweighting, APTOS only	swin_t	4	0
+s2_swin_t_t4_fundusaug_s4	T4	fundus augmentation	swin_t	4	0
+s2_swin_t_t10_ddr_s4	T10	second source (DDR)	swin_t	4	0
+s2_swin_t_c1_lpft_rw_s4	C1	combination: LP-FT + camera reweighting (+TTA)	swin_t	4	1
+s2_resnet50_t0_s5	T0	baseline	resnet50	5	0
+s2_resnet50_t0_s5	T11	test-time augmentation	resnet50	5	1
+s2_resnet50_t12_lpft_s5	T12	LP-FT	resnet50	5	0
+s2_resnet50_t6_rw1_s5	T6	camera reweighting, APTOS only	resnet50	5	0
+s2_resnet50_t4_fundusaug_s5	T4	fundus augmentation	resnet50	5	0
+s2_resnet50_t10_ddr_s5	T10	second source (DDR)	resnet50	5	0
+s2_resnet50_c1_lpft_rw_s5	C1	combination: LP-FT + camera reweighting (+TTA)	resnet50	5	1
+s2_effnet_b0_t0_s5	T0	baseline	effnet_b0	5	0
+s2_effnet_b0_t0_s5	T11	test-time augmentation	effnet_b0	5	1
+s2_effnet_b0_t12_lpft_s5	T12	LP-FT	effnet_b0	5	0
+s2_effnet_b0_t6_rw1_s5	T6	camera reweighting, APTOS only	effnet_b0	5	0
+s2_effnet_b0_t4_fundusaug_s5	T4	fundus augmentation	effnet_b0	5	0
+s2_effnet_b0_t10_ddr_s5	T10	second source (DDR)	effnet_b0	5	0
+s2_effnet_b0_c1_lpft_rw_s5	C1	combination: LP-FT + camera reweighting (+TTA)	effnet_b0	5	1
+s2_swin_t_t0_s5	T0	baseline	swin_t	5	0
+s2_swin_t_t0_s5	T11	test-time augmentation	swin_t	5	1
+s2_swin_t_t12_lpft_s5	T12	LP-FT	swin_t	5	0
+s2_swin_t_t6_rw1_s5	T6	camera reweighting, APTOS only	swin_t	5	0
+s2_swin_t_t4_fundusaug_s5	T4	fundus augmentation	swin_t	5	0
+s2_swin_t_t10_ddr_s5	T10	second source (DDR)	swin_t	5	0
+s2_swin_t_c1_lpft_rw_s5	C1	combination: LP-FT + camera reweighting (+TTA)	swin_t	5	1

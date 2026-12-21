@@ -1,0 +1,10 @@
+run	trial	label	backbone	seed	use_tta
+s1_resnet50_t3_512_s1	T3	512 px	resnet50	1	0
+s1_clip_t14_flyp_s1	T14a	CLIP ViT-B/16, FLYP-style fine-tuning	clip_vitb16	1	0
+s1_vitb_t16_lora384_s1	T16	LoRA ViT-B/16 at 384 px	vit_b16_lora	1	0
+s1_resnet50_t3_512_s2	T3	512 px	resnet50	2	0
+s1_clip_t14_flyp_s2	T14a	CLIP ViT-B/16, FLYP-style fine-tuning	clip_vitb16	2	0
+s1_vitb_t16_lora384_s2	T16	LoRA ViT-B/16 at 384 px	vit_b16_lora	2	0
+s1_resnet50_t3_512_s3	T3	512 px	resnet50	3	0
+s1_clip_t14_flyp_s3	T14a	CLIP ViT-B/16, FLYP-style fine-tuning	clip_vitb16	3	0
+s1_vitb_t16_lora384_s3	T16	LoRA ViT-B/16 at 384 px	vit_b16_lora	3	0

@@ -24,3 +24,14 @@ report/main.pdf
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
+
+# Round 3 (p3) work: keep code, job lists, registries, splits and result tables;
+# leave caches, checkpoints, logs and bootstrap caches on the NAS
+p3/cache/
+p3/runs/
+p3/logs/
+p3/smoke/
+p3/results/boot/
+# manuscript and proposal drafts are not public yet
+paper/
+proposal/

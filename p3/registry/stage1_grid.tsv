@@ -1,0 +1,19 @@
+run	trial	label	backbone	seed
+s1_resnet50_grid_lr0.0001_wd0.0001_s1	T0	grid lr=0.0001 wd=0.0001	resnet50	1
+s1_resnet50_grid_lr0.0001_wd0.0001_s2	T0	grid lr=0.0001 wd=0.0001	resnet50	2
+s1_resnet50_grid_lr0.0001_wd0.0001_s3	T0	grid lr=0.0001 wd=0.0001	resnet50	3
+s1_resnet50_grid_lr0.0001_wd0.01_s1	T0	grid lr=0.0001 wd=0.01	resnet50	1
+s1_resnet50_grid_lr0.0001_wd0.01_s2	T0	grid lr=0.0001 wd=0.01	resnet50	2
+s1_resnet50_grid_lr0.0001_wd0.01_s3	T0	grid lr=0.0001 wd=0.01	resnet50	3
+s1_resnet50_grid_lr0.0003_wd0.0001_s1	T0	grid lr=0.0003 wd=0.0001	resnet50	1
+s1_resnet50_grid_lr0.0003_wd0.0001_s2	T0	grid lr=0.0003 wd=0.0001	resnet50	2
+s1_resnet50_grid_lr0.0003_wd0.0001_s3	T0	grid lr=0.0003 wd=0.0001	resnet50	3
+s1_resnet50_grid_lr0.0003_wd0.01_s1	T0	grid lr=0.0003 wd=0.01	resnet50	1
+s1_resnet50_grid_lr0.0003_wd0.01_s2	T0	grid lr=0.0003 wd=0.01	resnet50	2
+s1_resnet50_grid_lr0.0003_wd0.01_s3	T0	grid lr=0.0003 wd=0.01	resnet50	3
+s1_resnet50_grid_lr0.001_wd0.0001_s1	T0	grid lr=0.001 wd=0.0001	resnet50	1
+s1_resnet50_grid_lr0.001_wd0.0001_s2	T0	grid lr=0.001 wd=0.0001	resnet50	2
+s1_resnet50_grid_lr0.001_wd0.0001_s3	T0	grid lr=0.001 wd=0.0001	resnet50	3
+s1_resnet50_grid_lr0.001_wd0.01_s1	T0	grid lr=0.001 wd=0.01	resnet50	1
+s1_resnet50_grid_lr0.001_wd0.01_s2	T0	grid lr=0.001 wd=0.01	resnet50	2
+s1_resnet50_grid_lr0.001_wd0.01_s3	T0	grid lr=0.001 wd=0.01	resnet50	3

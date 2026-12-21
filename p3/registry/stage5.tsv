@@ -1,0 +1,46 @@
+run	trial	label	backbone	seed	use_tta	part
+s5_effnet_b0_fdcrop_s21	FDcrop	crop only (no mask) + DDR	effnet_b0	21	0	C
+s5_effnet_b0_fdcrop_s22	FDcrop	crop only (no mask) + DDR	effnet_b0	22	0	C
+s5_effnet_b0_fdcrop_s23	FDcrop	crop only (no mask) + DDR	effnet_b0	23	0	C
+s5_effnet_b0_fdcrop_s24	FDcrop	crop only (no mask) + DDR	effnet_b0	24	0	C
+s5_effnet_b0_fdcrop_s25	FDcrop	crop only (no mask) + DDR	effnet_b0	25	0	C
+s5_resnet50_fdcrop_s21	FDcrop	crop only (no mask) + DDR	resnet50	21	0	C
+s5_resnet50_fdcrop_s22	FDcrop	crop only (no mask) + DDR	resnet50	22	0	C
+s5_resnet50_fdcrop_s23	FDcrop	crop only (no mask) + DDR	resnet50	23	0	C
+s5_resnet50_fdcrop_s24	FDcrop	crop only (no mask) + DDR	resnet50	24	0	C
+s5_resnet50_fdcrop_s25	FDcrop	crop only (no mask) + DDR	resnet50	25	0	C
+s5_swin_t_fdcrop_s21	FDcrop	crop only (no mask) + DDR	swin_t	21	0	C
+s5_swin_t_fdcrop_s22	FDcrop	crop only (no mask) + DDR	swin_t	22	0	C
+s5_swin_t_fdcrop_s23	FDcrop	crop only (no mask) + DDR	swin_t	23	0	C
+s5_swin_t_fdcrop_s24	FDcrop	crop only (no mask) + DDR	swin_t	24	0	C
+s5_swin_t_fdcrop_s25	FDcrop	crop only (no mask) + DDR	swin_t	25	0	C
+s5_effnet_b0_fdcirc_s21	FDcirc	crop + circle mask (no band) + DDR	effnet_b0	21	0	C
+s5_effnet_b0_fdcirc_s22	FDcirc	crop + circle mask (no band) + DDR	effnet_b0	22	0	C
+s5_effnet_b0_fdcirc_s23	FDcirc	crop + circle mask (no band) + DDR	effnet_b0	23	0	C
+s5_effnet_b0_fdcirc_s24	FDcirc	crop + circle mask (no band) + DDR	effnet_b0	24	0	C
+s5_effnet_b0_fdcirc_s25	FDcirc	crop + circle mask (no band) + DDR	effnet_b0	25	0	C
+s5_resnet50_fdcirc_s21	FDcirc	crop + circle mask (no band) + DDR	resnet50	21	0	C
+s5_resnet50_fdcirc_s22	FDcirc	crop + circle mask (no band) + DDR	resnet50	22	0	C
+s5_resnet50_fdcirc_s23	FDcirc	crop + circle mask (no band) + DDR	resnet50	23	0	C
+s5_resnet50_fdcirc_s24	FDcirc	crop + circle mask (no band) + DDR	resnet50	24	0	C
+s5_resnet50_fdcirc_s25	FDcirc	crop + circle mask (no band) + DDR	resnet50	25	0	C
+s5_swin_t_fdcirc_s21	FDcirc	crop + circle mask (no band) + DDR	swin_t	21	0	C
+s5_swin_t_fdcirc_s22	FDcirc	crop + circle mask (no band) + DDR	swin_t	22	0	C
+s5_swin_t_fdcirc_s23	FDcirc	crop + circle mask (no band) + DDR	swin_t	23	0	C
+s5_swin_t_fdcirc_s24	FDcirc	crop + circle mask (no band) + DDR	swin_t	24	0	C
+s5_swin_t_fdcirc_s25	FDcirc	crop + circle mask (no band) + DDR	swin_t	25	0	C
+s5_effnet_b0_fcropx2_s11	Fcropx2	crop only, every image twice per epoch (step-matched)	effnet_b0	11	0	C
+s5_effnet_b0_fcropx2_s12	Fcropx2	crop only, every image twice per epoch (step-matched)	effnet_b0	12	0	C
+s5_effnet_b0_fcropx2_s13	Fcropx2	crop only, every image twice per epoch (step-matched)	effnet_b0	13	0	C
+s5_effnet_b0_fcropx2_s14	Fcropx2	crop only, every image twice per epoch (step-matched)	effnet_b0	14	0	C
+s5_effnet_b0_fcropx2_s15	Fcropx2	crop only, every image twice per epoch (step-matched)	effnet_b0	15	0	C
+s5_resnet50_fcropx2_s11	Fcropx2	crop only, every image twice per epoch (step-matched)	resnet50	11	0	C
+s5_resnet50_fcropx2_s12	Fcropx2	crop only, every image twice per epoch (step-matched)	resnet50	12	0	C
+s5_resnet50_fcropx2_s13	Fcropx2	crop only, every image twice per epoch (step-matched)	resnet50	13	0	C
+s5_resnet50_fcropx2_s14	Fcropx2	crop only, every image twice per epoch (step-matched)	resnet50	14	0	C
+s5_resnet50_fcropx2_s15	Fcropx2	crop only, every image twice per epoch (step-matched)	resnet50	15	0	C
+s5_effnet_b0_fdcrop512_s11	FDcrop512	crop only (no mask) + DDR at 512 px	effnet_b0	11	0	C
+s5_effnet_b0_fdcrop512_s12	FDcrop512	crop only (no mask) + DDR at 512 px	effnet_b0	12	0	C
+s5_effnet_b0_fdcrop512_s13	FDcrop512	crop only (no mask) + DDR at 512 px	effnet_b0	13	0	C
+s5_effnet_b0_fdcrop512_s14	FDcrop512	crop only (no mask) + DDR at 512 px	effnet_b0	14	0	C
+s5_effnet_b0_fdcrop512_s15	FDcrop512	crop only (no mask) + DDR at 512 px	effnet_b0	15	0	C

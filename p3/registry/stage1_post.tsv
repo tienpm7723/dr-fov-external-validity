@@ -1,0 +1,10 @@
+run	trial	label	backbone	seed	use_tta
+s1_resnet50_t9_dfr_s1	T9	last-layer retraining	resnet50	1	0
+s1_resnet50_t13_soup_s1	T13	greedy model soup of the tuning grid	resnet50	1	0
+s1_clip_t14_wise_s1	T14	CLIP ViT-B/16, FLYP + WiSE-FT	clip_vitb16	1	0
+s1_resnet50_t9_dfr_s2	T9	last-layer retraining	resnet50	2	0
+s1_resnet50_t13_soup_s2	T13	greedy model soup of the tuning grid	resnet50	2	0
+s1_clip_t14_wise_s2	T14	CLIP ViT-B/16, FLYP + WiSE-FT	clip_vitb16	2	0
+s1_resnet50_t9_dfr_s3	T9	last-layer retraining	resnet50	3	0
+s1_resnet50_t13_soup_s3	T13	greedy model soup of the tuning grid	resnet50	3	0
+s1_clip_t14_wise_s3	T14	CLIP ViT-B/16, FLYP + WiSE-FT	clip_vitb16	3	0

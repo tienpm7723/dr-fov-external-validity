@@ -1,0 +1,73 @@
+run	trial	label	backbone	seed	use_tta
+s1_resnet50_grid_lr0.0001_wd0.01_s1	T0	baseline	resnet50	1	0
+s1_resnet50_grid_lr0.0001_wd0.01_s1	T11	test-time augmentation	resnet50	1	1
+s1_resnet50_t1_fov_s1	T1	frame normalisation	resnet50	1	0
+s1_resnet50_t2_fovhm_s1	T2	T1 + histogram matching	resnet50	1	0
+s1_resnet50_t4_fundusaug_s1	T4	fundus augmentation	resnet50	1	0
+s1_resnet50_t5_ordinal_s1	T5	ordinal loss	resnet50	1	0
+s1_resnet50_t5_dah_s1	T5	DahLoss (simplified)	resnet50	1	0
+s1_resnet50_t6_rw2_s1	T6	camera reweighting, APTOS+DDR	resnet50	1	0
+s1_resnet50_t6_rw1_s1	T6	camera reweighting, APTOS only	resnet50	1	0
+s1_resnet50_t7_bal2_s1	T7	balanced sampling + dCor, APTOS+DDR	resnet50	1	0
+s1_resnet50_t7_bal1_s1	T7	balanced sampling + dCor, APTOS only	resnet50	1	0
+s1_resnet50_t8_dann2_s1	T8	camera-adversarial (DANN), APTOS+DDR	resnet50	1	0
+s1_resnet50_t8_gdro2_s1	T8	GroupDRO, APTOS+DDR	resnet50	1	0
+s1_resnet50_t10_ddr_s1	T10	second source (DDR)	resnet50	1	0
+s1_resnet50_t12_lpft_s1	T12	LP-FT	resnet50	1	0
+s1_resnet50_t13_swad_s1	T13	SWAD (weight averaging in one run)	resnet50	1	0
+s1_resnet50_t15_gsam_s1	T15	GSAM	resnet50	1	0
+s1_resnet50_t9base_s1	T9base	two-source model trained without the held-out part	resnet50	1	0
+s1_resnet50_grid_lr0.0001_wd0.01_s2	T0	baseline	resnet50	2	0
+s1_resnet50_grid_lr0.0001_wd0.01_s2	T11	test-time augmentation	resnet50	2	1
+s1_resnet50_t1_fov_s2	T1	frame normalisation	resnet50	2	0
+s1_resnet50_t2_fovhm_s2	T2	T1 + histogram matching	resnet50	2	0
+s1_resnet50_t4_fundusaug_s2	T4	fundus augmentation	resnet50	2	0
+s1_resnet50_t5_ordinal_s2	T5	ordinal loss	resnet50	2	0
+s1_resnet50_t5_dah_s2	T5	DahLoss (simplified)	resnet50	2	0
+s1_resnet50_t6_rw2_s2	T6	camera reweighting, APTOS+DDR	resnet50	2	0
+s1_resnet50_t6_rw1_s2	T6	camera reweighting, APTOS only	resnet50	2	0
+s1_resnet50_t7_bal2_s2	T7	balanced sampling + dCor, APTOS+DDR	resnet50	2	0
+s1_resnet50_t7_bal1_s2	T7	balanced sampling + dCor, APTOS only	resnet50	2	0
+s1_resnet50_t8_dann2_s2	T8	camera-adversarial (DANN), APTOS+DDR	resnet50	2	0
+s1_resnet50_t8_gdro2_s2	T8	GroupDRO, APTOS+DDR	resnet50	2	0
+s1_resnet50_t10_ddr_s2	T10	second source (DDR)	resnet50	2	0
+s1_resnet50_t12_lpft_s2	T12	LP-FT	resnet50	2	0
+s1_resnet50_t13_swad_s2	T13	SWAD (weight averaging in one run)	resnet50	2	0
+s1_resnet50_t15_gsam_s2	T15	GSAM	resnet50	2	0
+s1_resnet50_t9base_s2	T9base	two-source model trained without the held-out part	resnet50	2	0
+s1_resnet50_grid_lr0.0001_wd0.01_s3	T0	baseline	resnet50	3	0
+s1_resnet50_grid_lr0.0001_wd0.01_s3	T11	test-time augmentation	resnet50	3	1
+s1_resnet50_t1_fov_s3	T1	frame normalisation	resnet50	3	0
+s1_resnet50_t2_fovhm_s3	T2	T1 + histogram matching	resnet50	3	0
+s1_resnet50_t4_fundusaug_s3	T4	fundus augmentation	resnet50	3	0
+s1_resnet50_t5_ordinal_s3	T5	ordinal loss	resnet50	3	0
+s1_resnet50_t5_dah_s3	T5	DahLoss (simplified)	resnet50	3	0
+s1_resnet50_t6_rw2_s3	T6	camera reweighting, APTOS+DDR	resnet50	3	0
+s1_resnet50_t6_rw1_s3	T6	camera reweighting, APTOS only	resnet50	3	0
+s1_resnet50_t7_bal2_s3	T7	balanced sampling + dCor, APTOS+DDR	resnet50	3	0
+s1_resnet50_t7_bal1_s3	T7	balanced sampling + dCor, APTOS only	resnet50	3	0
+s1_resnet50_t8_dann2_s3	T8	camera-adversarial (DANN), APTOS+DDR	resnet50	3	0
+s1_resnet50_t8_gdro2_s3	T8	GroupDRO, APTOS+DDR	resnet50	3	0
+s1_resnet50_t10_ddr_s3	T10	second source (DDR)	resnet50	3	0
+s1_resnet50_t12_lpft_s3	T12	LP-FT	resnet50	3	0
+s1_resnet50_t13_swad_s3	T13	SWAD (weight averaging in one run)	resnet50	3	0
+s1_resnet50_t15_gsam_s3	T15	GSAM	resnet50	3	0
+s1_resnet50_t9base_s3	T9base	two-source model trained without the held-out part	resnet50	3	0
+s1_resnet50_t3_512_s1	T3	512 px	resnet50	1	0
+s1_clip_t14_flyp_s1	T14a	CLIP ViT-B/16, FLYP-style fine-tuning	clip_vitb16	1	0
+s1_vitb_t16_lora384_s1	T16	LoRA ViT-B/16 at 384 px	vit_b16_lora	1	0
+s1_resnet50_t3_512_s2	T3	512 px	resnet50	2	0
+s1_clip_t14_flyp_s2	T14a	CLIP ViT-B/16, FLYP-style fine-tuning	clip_vitb16	2	0
+s1_vitb_t16_lora384_s2	T16	LoRA ViT-B/16 at 384 px	vit_b16_lora	2	0
+s1_resnet50_t3_512_s3	T3	512 px	resnet50	3	0
+s1_clip_t14_flyp_s3	T14a	CLIP ViT-B/16, FLYP-style fine-tuning	clip_vitb16	3	0
+s1_vitb_t16_lora384_s3	T16	LoRA ViT-B/16 at 384 px	vit_b16_lora	3	0
+s1_resnet50_t9_dfr_s1	T9	last-layer retraining	resnet50	1	0
+s1_resnet50_t13_soup_s1	T13	greedy model soup of the tuning grid	resnet50	1	0
+s1_clip_t14_wise_s1	T14	CLIP ViT-B/16, FLYP + WiSE-FT	clip_vitb16	1	0
+s1_resnet50_t9_dfr_s2	T9	last-layer retraining	resnet50	2	0
+s1_resnet50_t13_soup_s2	T13	greedy model soup of the tuning grid	resnet50	2	0
+s1_clip_t14_wise_s2	T14	CLIP ViT-B/16, FLYP + WiSE-FT	clip_vitb16	2	0
+s1_resnet50_t9_dfr_s3	T9	last-layer retraining	resnet50	3	0
+s1_resnet50_t13_soup_s3	T13	greedy model soup of the tuning grid	resnet50	3	0
+s1_clip_t14_wise_s3	T14	CLIP ViT-B/16, FLYP + WiSE-FT	clip_vitb16	3	0
