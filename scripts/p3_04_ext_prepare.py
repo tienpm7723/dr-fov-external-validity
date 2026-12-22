@@ -1,0 +1,167 @@
+#!/usr/bin/env python
+"""Round 4: decode one external dataset, cache the model inputs, and apply the exclusions fixed in the plan.
+Usage: p3_04_ext_prepare.py <eyepacs|deepdrid|sustech|paraguay|fdr26> [--procs 8]
+Same geometry code as the other datasets (p3_01_prepare.py) and the same mask band (p3/splits/geometry.json).
+Writes p3/cache/<ds>/{raw224,fov224u,fov512u}.npy and p3/splits/<ds>.tsv. No model is involved.
+Downloads are untrusted: images are only decoded with OpenCV; archives are unpacked member by member."""
+import argparse
+import glob
+import json
+import os
+import re
+import zipfile
+from concurrent.futures import ProcessPoolExecutor
+import cv2
+import numpy as np
+import pandas as pd
+import p3_01_prepare as P1
+import p3_lib as L
+
+E = P1.EXT
+IMG = (".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp")
+
+
+def unzip(ds, files):
+    """Unpack image and label members only, flat inside <ds>/images, keeping the folder path in the file name."""
+    od = f"{E}/{ds}/images"
+    if os.path.exists(f"{od}/.done"):
+        return od
+    os.makedirs(od, exist_ok=True)
+    for f in files:
+        with zipfile.ZipFile(f) as z:
+            for n in z.namelist():
+                if n.lower().endswith(IMG + (".csv",)) and "__MACOSX" not in n:
+                    with open(f"{od}/" + re.sub(r"[^\w.\-() ]", "_", n.replace("/", "__")), "wb") as o:
+                        o.write(z.read(n))
+    open(f"{od}/.done", "w").close()
+    return od
+
+
+def items(ds):
+    """List of (id, patient or None, grade, path)."""
+    if ds == "sustech":
+        od = unzip(ds, [f"{E}/sustech/zip/sustech.zip"])
+        g = "DR_grade(International_Clinical_DR_Severity_Scale)"
+        t = pd.read_csv(f"{od}/originalImages__drLabels.csv").set_index("Fundus_images")[g]
+        c5 = pd.read_csv(f"{od}/originalImages__c5_DR_reclassified.csv").set_index("Fundus_images")[g]
+        assert set(t[t == 5].index) == set(c5.index)
+        t.update(c5)  # laser-treated eyes: the authors' own grade on the same scale
+        return [(k, None, int(v), f"{od}/originalImages__{k}") for k, v in t.items()]
+    if ds == "deepdrid":
+        b, out = f"{E}/deepdrid/repo/regular_fundus_images", []
+        for part in ("training", "validation"):
+            d = f"{b}/regular-fundus-{part}"
+            for r in pd.read_csv(f"{d}/regular-fundus-{part}.csv").to_dict("records"):
+                eye = "left" if "_l" in r["image_id"] else "right"
+                out.append((r["image_id"], str(r["patient_id"]), r[f"{eye}_eye_DR_Level"],
+                            f"{d}/Images/{r['patient_id']}/{r['image_id']}.jpg"))
+        d = f"{b}/Online-Challenge1&2-Evaluation"
+        t = pd.read_excel(f"{d}/Challenge1_labels.xlsx")
+        for i, g in zip(t.iloc[:, 0].astype(str), t.iloc[:, 1]):
+            out.append((i, i.split("_")[0], g, f"{d}/Images/{i.split('_')[0]}/{i}.jpg"))
+        return out
+    if ds == "paraguay":  # folder names carry the category: 1 none, 2 mild, 3 moderate, 4 severe, 5 very severe, 6-7 PDR
+        od = unzip(ds, glob.glob(f"{E}/paraguay/zip/*.zip"))
+        gm = {1: 0, 2: 1, 3: 2, 4: 3, 5: 3, 6: 4, 7: 4}
+        out = []
+        for f in sorted(glob.glob(f"{od}/*")):
+            if f.lower().endswith(IMG):
+                m = re.search(r"(?:^|__)(\d)[^_]*(?:_[^_]+)*__[^/]*$", os.path.basename(f))
+                out.append((os.path.basename(f), None, gm.get(int(m.group(1))) if m else None, f))
+        return out
+    if ds == "fdr26":
+        od = unzip(ds, [f"{E}/fdr26/zip/Fundus_FDR26.zip"])
+        t = pd.read_excel(f"{E}/fdr26/zip/metadata_classification_DR.xlsx")
+        print(t.head().to_string(), "\n", t.nunique().to_dict(), sorted(os.listdir(od))[:4])
+        by = {os.path.splitext(f.split("__")[-1])[0]: f"{od}/{f}" for f in os.listdir(od) if f.lower().endswith(IMG)}
+        ic, gc = FDR["image"], FDR["grade"]
+        return [(str(i), None, g, by.get(os.path.splitext(str(i))[0], "missing")) for i, g in zip(t[ic], t[gc])]
+    if ds == "eyepacs":
+        t = pd.read_csv(f"{E}/eyepacs/trainLabels.csv")
+        return [(r.image, r.image.split("_")[0], int(r.level), f"{E}/eyepacs/train/{r.image}.jpeg") for r in t.itertuples()]
+
+
+FDR = dict(image=None, grade=None)  # column names, filled in once the metadata file is readable
+
+
+def signature(ds, rows, band):
+    """High-pass 64 px signature used for the duplicate rule of p3_02_audit.py."""
+    arr = np.load(f"{L.CACHE}/{ds}/fov224u.npy", mmap_mode="r")
+    mk = cv2.resize(L.shared_mask(224, band).astype(np.uint8), (64, 64), interpolation=cv2.INTER_NEAREST).astype(bool)
+    X = np.zeros((len(rows), int(mk.sum())), np.float32)
+    for k, i in enumerate(rows):
+        g = arr[i][..., 1].astype(np.float32)
+        hp = cv2.resize(g - cv2.GaussianBlur(g, (0, 0), 10), (64, 64), interpolation=cv2.INTER_AREA)[mk]
+        hp = hp - hp.mean()
+        X[k] = hp / (np.linalg.norm(hp) + 1e-6)
+    return X
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ds"); ap.add_argument("--procs", type=int, default=8)
+    a = ap.parse_args()
+    its = items(a.ds)
+    n0 = len(its)
+    valid = [t for t in its if pd.notna(t[2]) and float(t[2]) in (0, 1, 2, 3, 4)]
+    log = dict(dataset=a.ds, listed=n0, label_outside_scale=n0 - len(valid))
+    its = valid; n = len(its)
+    od = f"{L.CACHE}/{a.ds}"; os.makedirs(od, exist_ok=True)
+    names = {"raw224": 224, "fov224u": 224, "fov512u": 512}
+    arrs = {k: np.lib.format.open_memmap(f"{od}/{k}.npy", mode="w+", dtype=np.uint8, shape=(n, S, S, 3)) for k, S in names.items()}
+    rows = []
+    with ProcessPoolExecutor(a.procs) as ex:
+        for i, feat, out in ex.map(P1.process, ((i, t[3], (224, 512)) for i, t in enumerate(its)), chunksize=8):
+            r = dict(idx=i, id=its[i][0], grade=int(its[i][2]), **feat)
+            if its[i][1] is not None:
+                r["patient"] = its[i][1]
+            rows.append(r)
+            if out is not None:
+                for k in names:
+                    arrs[k][i] = out[k]
+    for v in arrs.values():
+        v.flush()
+    m = pd.DataFrame(rows)
+    m["ref"] = (m.grade >= 2).astype(int); m["cam_idx"] = 0; m["dataset"] = a.ds
+    ok = m.ok.values == 1
+    log["unreadable"] = int((~ok).sum())
+    band = json.load(open(f"{L.P3}/splits/geometry.json"))["band"]
+    X = signature(a.ds, m.idx.values, band); X[~ok] = 0
+    par = np.arange(n)
+
+    def find(i):
+        while par[i] != i:
+            par[i] = par[par[i]]; i = par[i]
+        return i
+    nn = np.zeros(n, np.float32)
+    for s in range(0, n, 1024):
+        C = X[s:s + 1024] @ X.T
+        C[np.arange(C.shape[0]), np.arange(s, s + C.shape[0])] = -1
+        nn[s:s + 1024] = C.max(1)
+        for i, j in zip(*np.where(C > 0.90)):
+            x, y = find(s + i), find(j)
+            if x != y:
+                par[max(x, y)] = min(x, y)
+    m["dup_group"], m["nn_corr"] = [find(i) for i in range(n)], nn
+    first = ~m.duplicated("dup_group")
+    bad = m.groupby("dup_group").ref.transform("nunique") > 1
+    tm = np.zeros(n, np.float32)
+    for d in ("aptos", "ddr"):
+        Y = signature(d, L.load_table(d).idx.values, band)
+        for s in range(0, len(Y), 2048):
+            tm = np.maximum(tm, (X @ Y[s:s + 2048].T).max(1))
+    m["train_corr"] = tm
+    m["keep"] = (ok & first & ~bad & (tm <= 0.90)).astype(int)
+    m["split"] = np.where(m.keep == 1, "test", "drop")
+    k = m[m.keep == 1]
+    log.update(duplicates=int((ok & ~first & ~bad).sum()), label_conflict=int((ok & bad).sum()),
+               matches_training=int((tm > 0.90).sum()), kept=len(k), referable=int(k.ref.sum()),
+               median_width_fraction=round(float(k.bbox_w.median()), 3), native=k.groupby(["native_w", "native_h"]).size().nlargest(3).to_dict())
+    m.to_csv(f"{L.P3}/splits/{a.ds}.tsv", sep="\t", index=False)
+    log = {q: str(v) if isinstance(v, dict) else v for q, v in log.items()}
+    json.dump(log, open(f"{od}/prepare.json", "w"), indent=1)
+    print(json.dumps(log, indent=1), "\ngrades", k.grade.value_counts().sort_index().to_dict())
+
+
+if __name__ == "__main__":
+    main()

@@ -64,3 +64,22 @@ bootstrap resamples of images (patients for EyePACS and DeepDRiD) within each da
 All results are reported whatever their direction. If the primary analysis is not confirmed, the headline claim of the
 manuscript will be restricted to Messidor-2 and the null result stated in the abstract. Deviations from this plan are
 listed as such.
+
+## Log of notes and deviations (no external score had been computed when these were written, unless stated)
+* 2026-12-22. SUSTech-SYSU prepared: 1,219 listed, 1,144 kept (40 duplicates, 35 in label-conflict groups, none matching
+  training images). The 35 images form one chained group of different eyes, mostly low-contrast, that match on the shared
+  frame outline; they are not true duplicates. The pre-specified rule is kept for the primary analysis; the
+  pre-specified analysis without duplicate removal shows the effect of this choice.
+* 2026-12-22. SUSTech-SYSU grade 5 (laser scars, 68 images) uses the authors' own regrading on the same scale.
+* 2026-12-22. The retina fills 99% of the frame width in SUSTech-SYSU, so the stated mechanism predicts little or no benefit
+  from cropping there.
+* 2026-12-22. EyePACS could not be downloaded yet: the Kaggle competition rules must be accepted by the account holder.
+* 2026-12-22. DeepDRiD prepared: 2,000 listed, 11 without a grade 0-4, 1,832 kept by the pre-specified rule (23 duplicates,
+  121 in label-conflict groups, 88 "matching" a training image; categories overlap). Checked on the central retina, none of
+  the 88 is a true match (highest correlation 0.65), and the large groups (101 and 18 images) are different eyes with similar
+  illumination. The rule therefore removes valid, mostly low-quality images.
+* 2026-12-22. **Added sensitivity analysis** (`p3_04b_strict_dups.py`, written before any external score): a match must also
+  exceed 0.90 on the central retina. Under it 1,181 SUSTech-SYSU and 1,959 DeepDRiD images are kept, groups have at most
+  3 images, and no image matches the training data. The primary analysis keeps the pre-specified rule; if the two rules lead
+  to different conclusions, this will be stated with the primary result.
+* 2026-12-22. 20 DeepDRiD images have a white background, so the crop leaves them unchanged. They are kept; the recipe is frozen.

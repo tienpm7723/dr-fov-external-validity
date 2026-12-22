@@ -73,7 +73,7 @@ def holm(p):
 rows, runs = [], []
 idx = None
 for ck in ("best", "last"):
-    A, Aall = {}, {}
+    A, Aall, Ast = {}, {}, {}
     for d in NEW + OLD:
         t = T[d]; keep = t.keep.values == 1
         rng = np.random.default_rng([20261222, len(t)])
@@ -83,6 +83,9 @@ for ck in ("best", "last"):
         if ck == "best" and d in NEW:
             ya = (t.grade.values >= 2).astype(np.float32)
             Aall[d] = np.stack([wauc(S[r], ya, np.ones((1, len(t)), np.float32)) for r in reg.run])
+            if "keep_strict" in t:  # added 2026-12-22 before scoring: duplicates confirmed on the central retina
+                ks = t.keep_strict.values == 1; ws = np.ones((1, ks.sum()), np.float32)
+                Ast[d] = np.stack([wauc(S[r][ks], ya[ks], ws) for r in reg.run])
         if ck == "best":
             q = pd.qcut(tk.bbox_w.rank(method="first"), 3, labels=False).values
             for g in range(3):
@@ -102,6 +105,8 @@ for ck in ("best", "last"):
     A["mean of new"] = np.mean([A[d] for d in NEW], 0)
     if Aall:  # no duplicate removal: point estimates and run-level se only
         A["mean of new, duplicates kept"] = np.repeat(np.mean([Aall[d] for d in NEW], 0), 3, 1)
+    if len(Ast) == len(NEW):
+        A["mean of new, strict duplicate rule"] = np.repeat(np.mean([Ast[d] for d in NEW], 0), 3, 1)
     for d, M in A.items():
         for c, w in CON.items():
             rows.append(dict(ckpt=ck, dataset=d, contrast=c, **summarise(M, idx, w)))
