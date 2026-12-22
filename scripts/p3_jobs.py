@@ -258,5 +258,51 @@ def stage5():
     write("stage5", jobs)
 
 
+
+def stage6():
+    """Round 4 (p3/PLAN_external_validation.md): 2x2 factorial on fresh seeds 31-40, weights kept."""
+    arms = {"T0": ("t0", "raw224", "aptos"), "Fcrop": ("fcrop", "crop224", "aptos"),
+            "D": ("d", "raw224", "aptos,ddr"), "FDcrop": ("fdcrop", "crop224", "aptos,ddr")}
+    jobs = []
+    for block in (range(31, 36), range(36, 41)):
+        for b in ("swin_t", "resnet50", "effnet_b0"):  # long jobs first within a block
+            arch, lr, wd = BACKBONES[b]
+            if b == "resnet50":  # tuned in Stage 1
+                lr, wd = 1e-4, 1e-2
+            for trial in ("FDcrop", "D", "T0", "Fcrop"):
+                tag, inp, sets = arms[trial]
+                for sd in block:
+                    run = f"s6_{b}_{tag}_s{sd}"
+                    jobs.append(dict(run=run, trial=trial, label=trial, backbone=b, seed=sd, use_tta=0, part="E",
+                                     cmd=f"{TR} --run_name {run} --arch {arch} --lr {lr:g} --wd {wd:g} --input {inp} "
+                                         f"--train_sets {sets} --seed {sd} --eval_sets valid,test,idrid,messidor2 "
+                                         f"--full_schedule 1"))
+    write("stage6", jobs)
+
+
+def stage7():
+    """Stage B of the Round 4 plan: Swin-T baseline grid (validation only) and 512 px crop + DDR on three backbones."""
+    jobs = []
+    for b in ("swin_t", "resnet50", "effnet_b0"):
+        arch, lr, wd = BACKBONES[b]
+        if b == "resnet50":
+            lr, wd = 1e-4, 1e-2
+        for sd in range(31, 36):
+            run = f"s7_{b}_fdcrop512_s{sd}"
+            jobs.append(dict(run=run, trial="FDcrop512", label="crop + DDR 512 px", backbone=b, seed=sd, use_tta=0, part="F",
+                             cmd=f"{TR} --run_name {run} --arch {arch} --lr {lr:g} --wd {wd:g} --input crop512 "
+                                 f"--train_sets aptos,ddr --seed {sd} --eval_sets valid,test,idrid,messidor2"))
+    arch = BACKBONES["swin_t"][0]
+    for lr in (3e-5, 1e-4, 3e-4):
+        for wd in (0.01, 0.05):
+            for sd in SEEDS:
+                run = f"s7_swin_t_grid_lr{lr:g}_wd{wd:g}_s{sd}"
+                jobs.append(dict(run=run, trial="grid", label=f"grid lr={lr:g} wd={wd:g}", backbone="swin_t", seed=sd,
+                                 use_tta=0, part="G",
+                                 cmd=f"{TR} --run_name {run} --arch {arch} --lr {lr:g} --wd {wd:g} --seed {sd} "
+                                     f"--eval_sets valid --save_weights 0"))
+    write("stage7", jobs)
+
+
 if __name__ == "__main__":
     globals()[sys.argv[1]](*sys.argv[2:])

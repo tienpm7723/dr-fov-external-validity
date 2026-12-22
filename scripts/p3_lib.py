@@ -85,7 +85,9 @@ class FundusArr(Dataset):
     def _img(self, i):
         if self.arr is None:
             self.arr = np.load(self.path, mmap_mode="r")
-            self.rng = np.random.default_rng(int.from_bytes(os.urandom(4), "little"))
+            # from 2026-12-22 (Round 4) on; earlier runs drew this seed from os.urandom. In a worker, initial_seed() is
+            # base_seed + worker id, with base_seed drawn from the loader's seeded generator.
+            self.rng = np.random.default_rng([torch.initial_seed() % 2**63, len(self.rows)])
         im = np.asarray(self.arr[self.idx[i]])
         if im.shape[0] != self.S:
             im = cv2.resize(im, (self.S, self.S), interpolation=cv2.INTER_AREA)

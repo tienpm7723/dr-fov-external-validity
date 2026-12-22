@@ -107,6 +107,8 @@ def main():
     ap.add_argument("--workers", type=int, default=3)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--save_weights", type=int, default=1)
+    ap.add_argument("--full_schedule", type=int, default=0,
+                    help="1: apply the early-stopping rule to best.pt but train all epochs and also keep last.pt")
     a = ap.parse_args()
 
     torch.set_num_threads(a.threads)
@@ -252,6 +254,7 @@ def main():
 
     trainable = [p for p in model.parameters() if p.requires_grad]
     hist, step, best, best_ep, bad = [], 0, -1e9, -1, 0
+    stopped = False  # --full_schedule: the early-stopping rule has fired, best.pt is final
     swad_states, t0 = [], time.time()
     print(f"[{a.run_name}] {a.arch} params={n_params:.1f}M trainable={n_trainable:.2f}M train={n_train} "
           f"valid={len(ev['valid'].dataset)}", flush=True)
@@ -324,6 +327,8 @@ def main():
         if a.swad:
             swad_states.append({kk: v / k for kk, v in ep_avg.items()})
         score = wc if a.select == "wc_auc" else auc
+        if stopped:
+            continue
         if score > best + 1e-4:
             best, best_ep, bad = score, ep, 0
             torch.save(model.state_dict(), os.path.join(od, "best.pt"))
@@ -331,12 +336,21 @@ def main():
             bad += 1
             if bad >= a.patience:
                 print(f"[{a.run_name}] early stop at ep{ep} (best ep{best_ep})", flush=True)
-                break
+                if not a.full_schedule:
+                    break
+                stopped = True
     pd.DataFrame(hist).to_csv(os.path.join(od, "history.tsv"), sep="\t", index=False)
 
+    last_meta = {}
+    if a.full_schedule:  # score the final-epoch weights first, then fall through to the selected checkpoint
+        torch.save(model.state_dict(), os.path.join(od, "last.pt"))
+        for name in ev:
+            r, wc, auc = evaluate(name)
+            np.savez_compressed(os.path.join(od, f"predlast_{name}.npz"), **{k: v for k, v in r.items() if k != "emb"})
+            last_meta[f"last_{name}_wc_auc"], last_meta[f"last_{name}_auc"] = wc, auc
     model.load_state_dict(torch.load(os.path.join(od, "best.pt"), map_location="cpu"))
     meta = dict(run_name=a.run_name, arch=a.arch, params_M=n_params, trainable_M=n_trainable, best_epoch=best_ep,
-                best_valid_score=best)
+                best_valid_score=best, epochs_run=len(hist), **last_meta)
     if a.swad:  # average the per-epoch mean weights over the window where validation loss is within 1.2x of its minimum
         vl = np.array([h["valid_loss"] for h in hist])
         kbest = int(vl.argmin()); lo = hi = kbest

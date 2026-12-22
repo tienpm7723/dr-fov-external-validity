@@ -1,0 +1,66 @@
+# Analysis plan: confirmation on five unused external datasets (Round 4)
+
+Written and pushed to the public repository on 2026-12-22, **before any image or label of the five datasets was
+downloaded** and before any Round 4 model was trained. The commit timestamp is the record.
+What was known at this point: public metadata only (file names and sizes, licences, published grade counts), and
+all results of Rounds 1-3 on APTOS, Messidor-2 and IDRiD.
+
+## Why
+Rounds 1-3 found that cropping to the retinal field of view plus a second training source (DDR) raised Messidor-2 AUC
+by 0.094 but did not change IDRiD AUC. Those two test sets were consulted in three rounds. This study tests the same,
+now frozen, recipe on data that played no part in choosing it.
+
+## Datasets (official sources only)
+| Name | Source | Images | Referable label (grade >= 2) |
+|---|---|---|---|
+| EyePACS | Kaggle competition `diabetic-retinopathy-detection`, training part (public labels) | 35,126 | level >= 2 |
+| DeepDRiD | GitHub `deepdrdoc/DeepDRiD`, regular fundus images, all three parts | 2,000 | grade of the photographed eye >= 2 |
+| SUSTech-SYSU | figshare 12570770 | 1,219 | International Clinical DR scale >= 2 |
+| Paraguay | Zenodo 4891308 | 1,437 | categories 3-7 (moderate NPDR or worse) |
+| FDR26 (Morocco) | Zenodo 23101200 | 3,000 | stage >= 2 |
+
+Not used: FGADR (needs a signed request; only an unofficial re-upload is openly available), mBRSET/BRSET (credentialed
+access), ultra-widefield images of DeepDRiD.
+Exclusions, fixed now: unreadable files; labels outside the scale (ungradable); near-duplicates by the rule of Rounds 1-3
+(correlation > 0.90, one image kept, groups with conflicting labels dropped); any image matching an APTOS or DDR image by
+the same rule. No exclusion for image quality. A dataset is dropped only if labels cannot be linked to images or either
+class has fewer than 30 images; this would be reported.
+
+## Models
+The Round 3 weights of these configurations were not stored, so the recipes are retrained unchanged on new seeds 31-40:
+2 x 2 factorial, {whole frame, crop} x {APTOS, APTOS + DDR}, for EfficientNet-B0, ResNet-50 and Swin-T at 224 px
+(120 runs). "Crop" is the variant without any mask. Hyperparameters as in Round 3. From this round augmentation is seeded,
+so runs that share a seed are reproducible and paired. The external datasets are scored once, after all 120 runs finish.
+Two checkpoints per run: `best` (the Round 1-3 rule: validation within-camera AUC, patience 6) and `last` (epoch 25).
+
+## Primary analysis (one test)
+Contrast: crop + DDR minus baseline, `best` checkpoint. Endpoint: AUC for referable DR, averaged over the five datasets
+with equal weight. Estimate: mean of the 30 paired differences (3 architectures x 10 seeds).
+Uncertainty: se = sqrt(se_run^2 + se_image^2); se_run from the paired differences within architecture; se_image from 1000
+bootstrap resamples of images (patients for EyePACS and DeepDRiD) within each dataset, common to all runs.
+**The finding is confirmed if the lower limit of the 95% CI is above 0.**
+
+## Secondary analyses
+1. The same contrast per dataset, Holm-adjusted over the five.
+2. Random-effects meta-analysis over the five datasets (Hartung-Knapp interval), which asks about new datasets.
+3. Components: crop alone, DDR alone, and their interaction.
+4. Mechanism. Prediction: cropping helps more where the retina fills less of the frame width.
+   (a) Within EyePACS, images are split into thirds of retina width fraction; test: crop effect (mean of its two factorial
+   contrasts) in the lowest third minus the highest third > 0. (b) Crop effect against median width fraction across
+   datasets, including Messidor-2 and IDRiD, shown descriptively.
+5. Checkpoint sensitivity: the primary analysis repeated with `last`.
+6. Clinical use: sensitivity at 90% specificity within each dataset, and sensitivity and specificity at the threshold
+   that gives 90% specificity on the APTOS validation set.
+7. Sensitivity: primary analysis without duplicate removal.
+
+## Further runs (Stage B, after the primary runs)
+* 512 px crop + DDR for all three architectures, seeds 31-35 (15 runs), contrast with the 224 px runs of the same seeds on
+  all external datasets. Previously done with EfficientNet-B0 only.
+* Swin-T baseline grid, learning rate {3e-5, 1e-4, 3e-4} x weight decay {0.01, 0.05}, seeds 1-3, scored on the APTOS
+  validation set only. If a setting beats the default by more than one standard error, the baseline and crop + DDR are
+  rerun with it (5 seeds) as a sensitivity analysis.
+
+## Reporting
+All results are reported whatever their direction. If the primary analysis is not confirmed, the headline claim of the
+manuscript will be restricted to Messidor-2 and the null result stated in the abstract. Deviations from this plan are
+listed as such.

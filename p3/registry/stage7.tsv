@@ -1,0 +1,34 @@
+run	trial	label	backbone	seed	use_tta	part
+s7_swin_t_fdcrop512_s31	FDcrop512	crop + DDR 512 px	swin_t	31	0	F
+s7_swin_t_fdcrop512_s32	FDcrop512	crop + DDR 512 px	swin_t	32	0	F
+s7_swin_t_fdcrop512_s33	FDcrop512	crop + DDR 512 px	swin_t	33	0	F
+s7_swin_t_fdcrop512_s34	FDcrop512	crop + DDR 512 px	swin_t	34	0	F
+s7_swin_t_fdcrop512_s35	FDcrop512	crop + DDR 512 px	swin_t	35	0	F
+s7_resnet50_fdcrop512_s31	FDcrop512	crop + DDR 512 px	resnet50	31	0	F
+s7_resnet50_fdcrop512_s32	FDcrop512	crop + DDR 512 px	resnet50	32	0	F
+s7_resnet50_fdcrop512_s33	FDcrop512	crop + DDR 512 px	resnet50	33	0	F
+s7_resnet50_fdcrop512_s34	FDcrop512	crop + DDR 512 px	resnet50	34	0	F
+s7_resnet50_fdcrop512_s35	FDcrop512	crop + DDR 512 px	resnet50	35	0	F
+s7_effnet_b0_fdcrop512_s31	FDcrop512	crop + DDR 512 px	effnet_b0	31	0	F
+s7_effnet_b0_fdcrop512_s32	FDcrop512	crop + DDR 512 px	effnet_b0	32	0	F
+s7_effnet_b0_fdcrop512_s33	FDcrop512	crop + DDR 512 px	effnet_b0	33	0	F
+s7_effnet_b0_fdcrop512_s34	FDcrop512	crop + DDR 512 px	effnet_b0	34	0	F
+s7_effnet_b0_fdcrop512_s35	FDcrop512	crop + DDR 512 px	effnet_b0	35	0	F
+s7_swin_t_grid_lr3e-05_wd0.01_s1	grid	grid lr=3e-05 wd=0.01	swin_t	1	0	G
+s7_swin_t_grid_lr3e-05_wd0.01_s2	grid	grid lr=3e-05 wd=0.01	swin_t	2	0	G
+s7_swin_t_grid_lr3e-05_wd0.01_s3	grid	grid lr=3e-05 wd=0.01	swin_t	3	0	G
+s7_swin_t_grid_lr3e-05_wd0.05_s1	grid	grid lr=3e-05 wd=0.05	swin_t	1	0	G
+s7_swin_t_grid_lr3e-05_wd0.05_s2	grid	grid lr=3e-05 wd=0.05	swin_t	2	0	G
+s7_swin_t_grid_lr3e-05_wd0.05_s3	grid	grid lr=3e-05 wd=0.05	swin_t	3	0	G
+s7_swin_t_grid_lr0.0001_wd0.01_s1	grid	grid lr=0.0001 wd=0.01	swin_t	1	0	G
+s7_swin_t_grid_lr0.0001_wd0.01_s2	grid	grid lr=0.0001 wd=0.01	swin_t	2	0	G
+s7_swin_t_grid_lr0.0001_wd0.01_s3	grid	grid lr=0.0001 wd=0.01	swin_t	3	0	G
+s7_swin_t_grid_lr0.0001_wd0.05_s1	grid	grid lr=0.0001 wd=0.05	swin_t	1	0	G
+s7_swin_t_grid_lr0.0001_wd0.05_s2	grid	grid lr=0.0001 wd=0.05	swin_t	2	0	G
+s7_swin_t_grid_lr0.0001_wd0.05_s3	grid	grid lr=0.0001 wd=0.05	swin_t	3	0	G
+s7_swin_t_grid_lr0.0003_wd0.01_s1	grid	grid lr=0.0003 wd=0.01	swin_t	1	0	G
+s7_swin_t_grid_lr0.0003_wd0.01_s2	grid	grid lr=0.0003 wd=0.01	swin_t	2	0	G
+s7_swin_t_grid_lr0.0003_wd0.01_s3	grid	grid lr=0.0003 wd=0.01	swin_t	3	0	G
+s7_swin_t_grid_lr0.0003_wd0.05_s1	grid	grid lr=0.0003 wd=0.05	swin_t	1	0	G
+s7_swin_t_grid_lr0.0003_wd0.05_s2	grid	grid lr=0.0003 wd=0.05	swin_t	2	0	G
+s7_swin_t_grid_lr0.0003_wd0.05_s3	grid	grid lr=0.0003 wd=0.05	swin_t	3	0	G
