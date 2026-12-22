@@ -66,22 +66,33 @@ def items(ds):
         out = []
         for f in sorted(glob.glob(f"{od}/*")):
             if f.lower().endswith(IMG):
-                m = re.search(r"(?:^|__)(\d)[^_]*(?:_[^_]+)*__[^/]*$", os.path.basename(f))
-                out.append((os.path.basename(f), None, gm.get(int(m.group(1))) if m else None, f))
+                out.append((os.path.basename(f), None, gm[int(os.path.basename(f)[0])], f))  # "<k>. <name>__<n>.jpg"
         return out
     if ds == "fdr26":
         od = unzip(ds, [f"{E}/fdr26/zip/Fundus_FDR26.zip"])
         t = pd.read_excel(f"{E}/fdr26/zip/metadata_classification_DR.xlsx")
-        print(t.head().to_string(), "\n", t.nunique().to_dict(), sorted(os.listdir(od))[:4])
-        by = {os.path.splitext(f.split("__")[-1])[0]: f"{od}/{f}" for f in os.listdir(od) if f.lower().endswith(IMG)}
-        ic, gc = FDR["image"], FDR["grade"]
-        return [(str(i), None, g, by.get(os.path.splitext(str(i))[0], "missing")) for i, g in zip(t[ic], t[gc])]
+        # image_id = 8-character patient code + 2-digit image number (sex, age and diabetes type agree within a code)
+        return [(i, i[:-2], g, f"{od}/images__{i}.jpg") for i, g in zip(t.image_id, t.classe)]
     if ds == "eyepacs":
-        t = pd.read_csv(f"{E}/eyepacs/trainLabels.csv")
-        return [(r.image, r.image.split("_")[0], int(r.level), f"{E}/eyepacs/train/{r.image}.jpeg") for r in t.itertuples()]
+        t = pd.read_csv(f"{E}/eyepacs/zip/trainLabels.csv.zip")
+        return [(r.image, r.image.split("_")[0], int(r.level), ("zip", f"train/{r.image}.jpeg")) for r in t.itertuples()]
 
 
-FDR = dict(image=None, grade=None)  # column names, filled in once the metadata file is readable
+ZF = None
+
+
+def process(job):
+    """EyePACS images are read straight from the archive (35,126 small files are slow to unpack on the NAS)."""
+    global ZF
+    i, src, sizes = job
+    if isinstance(src, tuple):
+        if ZF is None:
+            ZF = zipfile.ZipFile(f"{E}/eyepacs/zip/train.zip")
+        try:
+            src = ZF.read(src[1])
+        except Exception as e:
+            return i, {"ok": 0, "err": str(e)[:80]}, None
+    return P1.process((i, src, sizes))
 
 
 def signature(ds, rows, band):
@@ -111,7 +122,7 @@ def main():
     arrs = {k: np.lib.format.open_memmap(f"{od}/{k}.npy", mode="w+", dtype=np.uint8, shape=(n, S, S, 3)) for k, S in names.items()}
     rows = []
     with ProcessPoolExecutor(a.procs) as ex:
-        for i, feat, out in ex.map(P1.process, ((i, t[3], (224, 512)) for i, t in enumerate(its)), chunksize=8):
+        for i, feat, out in ex.map(process, ((i, t[3], (224, 512)) for i, t in enumerate(its)), chunksize=8):
             r = dict(idx=i, id=its[i][0], grade=int(its[i][2]), **feat)
             if its[i][1] is not None:
                 r["patient"] = its[i][1]

@@ -83,3 +83,18 @@ listed as such.
   3 images, and no image matches the training data. The primary analysis keeps the pre-specified rule; if the two rules lead
   to different conclusions, this will be stated with the primary result.
 * 2026-12-22. 20 DeepDRiD images have a white background, so the crop leaves them unchanged. They are kept; the recipe is frozen.
+* 2026-12-22. EyePACS: competition rules accepted by the account holder; official training archive downloaded from Kaggle.
+* 2026-12-22. FDR26 image names contain a patient code (3,000 images, 1,918 patients; sex, age and diabetes type agree within
+  every code). Its bootstrap therefore resamples patients, not images (the plan named only EyePACS and DeepDRiD).
+* 2026-12-22. Paraguay prepared: 1,437 listed, 1,236 kept by the pre-specified rule (118 duplicates, 75 in label-conflict
+  groups, 74 "matching" training images; categories overlap), 1,327 by the strict rule. The largest pre-specified group (69
+  images) is different eyes; no strict match with the training images. The retina fills 100% of the frame width, so the stated
+  mechanism predicts little or no benefit from cropping.
+* 2026-12-22. FDR26 prepared: 3,000 listed, 1 unreadable file, 2,298 kept by the pre-specified rule (125 duplicates, 568 in
+  label-conflict groups, 321 "matching" training images; categories overlap), 2,794 by the strict rule. The largest
+  pre-specified group (479 images) is different eyes; no strict match with the training images. The rule keeps 73% of the
+  2576-pixel-wide images (retina width 0.74), 86% of the 1960-pixel-wide (0.97) and 66% of the 3600-pixel-wide (0.96), so it
+  changes the camera mix. The mechanism predicts a cropping benefit mainly in the 2576-pixel-wide images.
+* 2026-12-22. The strict rule was checked by eye on 24 of its groups (8 Paraguay, 8 FDR26, 8 FDR26 3600-pixel-wide): in each,
+  the two images shown were the same photograph. In FDR26 about half of the strict groups join different patient codes, and 80
+  images are in groups with conflicting referable labels, so its patient codes and grades contain some errors.
