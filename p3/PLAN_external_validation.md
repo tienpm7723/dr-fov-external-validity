@@ -108,3 +108,8 @@ listed as such.
   earlier it gives exactly the same groups for both rules.
 * 2026-12-23. The EyePACS split table (image names and labels) is not published, because of the Kaggle competition rules; it
   can be rebuilt with `p3_04_ext_prepare.py eyepacs` and `p3_04b_strict_dups.py eyepacs`.
+* 2026-12-23. **Added exploratory analysis**, before any external score: FDR26 mixes a camera with a narrow retina (width 0.74)
+  and cameras with a wide one (0.96-0.97). The crop effect in its narrow images (width <= 0.85) minus that in its wide images
+  will be reported next to the EyePACS thirds. Prediction: above 0.
+* 2026-12-23. The analysis script was tested on simulated scores with the real image tables. The AUC routine was made faster
+  and exact (largest change in any result 0.000005), and width strata are limited to EyePACS and FDR26.

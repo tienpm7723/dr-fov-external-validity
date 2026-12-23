@@ -1,6 +1,7 @@
 #!/usr/bin/env python
 """Round 4 analysis, as fixed in p3/PLAN_external_validation.md (written before the external data were downloaded).
 Usage: p3_eval4.py <out_name> [--root DIR]   (--root: alternative p3 directory, used for the simulation test)"""
+import multiprocessing as mp
 import os
 import sys
 import numpy as np
@@ -16,20 +17,38 @@ ARMS = ["T0", "Fcrop", "D", "FDcrop"]
 CON = {"crop+DDR": dict(FDcrop=1, T0=-1), "crop alone": dict(Fcrop=1, T0=-1), "DDR alone": dict(D=1, T0=-1),
        "crop, given DDR": dict(FDcrop=1, D=-1), "interaction": dict(FDcrop=1, D=-1, Fcrop=-1, T0=1),
        "crop, mean effect": dict(FDcrop=.5, D=-.5, Fcrop=.5, T0=-.5)}
+# retina width strata: thirds in EyePACS (plan, mechanism a); narrow and wide cameras in FDR26 (exploratory, added 2026-12-23)
+SPLIT = {"eyepacs": lambda w: pd.qcut(w.rank(method="first"), 3, labels=False).values,
+         "fdr26": lambda w: (w.values > 0.85).astype(int)}
 NB = 1000
+PROCS = int(os.environ.get("PROCS", 16))
 reg = pd.read_csv(f"{P3}/registry/stage6.tsv", sep="\t")
 T = {d: pd.read_csv(f"{P3}/splits/{d}.tsv", sep="\t") for d in NEW + OLD}
 
 
-def wauc(s, y, W):
-    """AUC for each row of the weight matrix W (B x n); ties count one half."""
-    o = np.argsort(s, kind="stable"); s, y, W = s[o], y[o], W[:, o]
-    neg = np.cumsum(W * (1 - y), 1)
-    _, first, inv = np.unique(s, return_index=True, return_inverse=True)
-    last = np.r_[first[1:], len(s)] - 1
-    hi = neg[:, last][:, inv]
-    lo = np.where(first > 0, neg[:, np.maximum(first - 1, 0)], 0)[:, inv]
-    return (W * y * (hi + lo) / 2).sum(1) / ((W * y).sum(1) * neg[:, -1])
+def wauc(s, y, W, block=64):
+    """AUC for each row of the weight matrix W (B x n); ties count one half. Agrees with scikit-learn to 1e-15."""
+    o = np.argsort(s, kind="stable"); s = s[o]; p = y[o] == 1
+    ps, ns = o[p], o[~p]  # positives and negatives in score order
+    lo, hi = np.searchsorted(s[~p], s[p], "left"), np.searchsorted(s[~p], s[p], "right")
+    r = np.empty(len(W))
+    for k in range(0, len(W), block):
+        w = W[k:k + block]; wp = w[:, ps]
+        c = np.zeros((len(w), len(ns) + 1)); np.cumsum(w[:, ns], 1, dtype=np.float64, out=c[:, 1:])
+        r[k:k + block] = (wp * (c[:, lo] + c[:, hi])).sum(1) / 2 / (wp.sum(1, dtype=np.float64) * c[:, -1])
+    return r
+
+
+def _one(i):
+    return wauc(JOB[0][i], *JOB[1:])
+
+
+def stack(S, y, W):
+    """wauc for every run, in parallel (forked workers share W)."""
+    global JOB
+    JOB = (S, y, W)
+    with mp.get_context("fork").Pool(PROCS) as pool:
+        return np.stack(pool.map(_one, range(len(S)), chunksize=1))
 
 
 def boot_weights(t, rng):
@@ -79,18 +98,18 @@ for ck in ("best", "last"):
         rng = np.random.default_rng([20261222, len(t)])
         tk = t[keep]; y = (tk.grade.values >= 2).astype(np.float32); W = boot_weights(tk, rng)
         S = {r: scores(r, d, ck).astype(np.float64) for r in reg.run}
-        A[d] = np.stack([wauc(S[r][keep], y, W) for r in reg.run])
+        A[d] = stack([S[r][keep] for r in reg.run], y, W)
         if ck == "best" and d in NEW:
             ya = (t.grade.values >= 2).astype(np.float32)
-            Aall[d] = np.stack([wauc(S[r], ya, np.ones((1, len(t)), np.float32)) for r in reg.run])
+            Aall[d] = stack([S[r] for r in reg.run], ya, np.ones((1, len(t)), np.float32))
             if "keep_strict" in t:  # added 2026-12-22 before scoring: duplicates confirmed on the central retina
                 ks = t.keep_strict.values == 1; ws = np.ones((1, ks.sum()), np.float32)
-                Ast[d] = np.stack([wauc(S[r][ks], ya[ks], ws) for r in reg.run])
-        if ck == "best":
-            q = pd.qcut(tk.bbox_w.rank(method="first"), 3, labels=False).values
-            for g in range(3):
+                Ast[d] = stack([S[r][ks] for r in reg.run], ya[ks], ws)
+        if ck == "best" and d in SPLIT:
+            q = SPLIT[d](tk.bbox_w)
+            for g in range(q.max() + 1):
                 m = q == g
-                A[f"{d}|third{g + 1}"] = np.stack([wauc(S[r][keep][m], y[m], W[:, m]) for r in reg.run])
+                A[f"{d}|width{g + 1}"] = stack([S[r][keep][m] for r in reg.run], y[m], W[:, m])
         for i, r in enumerate(reg.itertuples()):
             s = S[r.run][keep]; neg, pos = s[y == 0], s[y == 1]
             thr = np.quantile(neg, 0.90)
@@ -111,10 +130,12 @@ for ck in ("best", "last"):
         for c, w in CON.items():
             rows.append(dict(ckpt=ck, dataset=d, contrast=c, **summarise(M, idx, w)))
     if ck == "best":  # mechanism (a): crop effect in the narrowest minus the widest third
-        for d in NEW + OLD:
-            rows.append(dict(ckpt=ck, dataset=f"{d}|third1-third3", contrast="crop, mean effect",
-                             **summarise(A[f"{d}|third1"] - A[f"{d}|third3"], idx, CON["crop, mean effect"])))
+        for d in SPLIT:
+            hi = max(k for k in A if k.startswith(f"{d}|width"))
+            rows.append(dict(ckpt=ck, dataset=f"{d}|narrow-wide", contrast="crop, mean effect",
+                             **summarise(A[f"{d}|width1"] - A[hi], idx, CON["crop, mean effect"])))
 R = pd.DataFrame(rows)
+R["median_width"] = R.dataset.map({d: T[d][T[d].keep == 1].bbox_w.median() for d in T})  # mechanism (b)
 sel = (R.ckpt == "best") & (R.contrast == "crop+DDR") & R.dataset.isin(NEW)
 R.loc[sel, "p_holm"] = holm(R[sel].p.values)
 # random-effects meta-analysis over the new datasets (DerSimonian-Laird tau2, Hartung-Knapp interval)
@@ -138,5 +159,5 @@ U.groupby(["ckpt", "dataset", "trial"])[["auc", "sens_at_spec90", "sens_aptos_th
 pr = R[(R.ckpt == "best") & (R.dataset == "mean of new") & (R.contrast == "crop+DDR")].iloc[0]
 print(f"\nPRIMARY: {pr.est:+.4f} (95% CI {pr.lo:.4f} to {pr.hi:.4f}); positive in {pr.n_pos}/{pr.n} pairs ->",
       "CONFIRMED" if pr.lo > 0 else "NOT CONFIRMED")
-print(R[~R.dataset.str.contains(r"third[123]$")][["ckpt", "dataset", "contrast", "est", "lo", "hi", "p", "p_holm", "n_pos", "n"]].round(4).to_string())
+print(R[~R.dataset.str.contains(r"width[123]$")][["ckpt", "dataset", "contrast", "est", "lo", "hi", "p", "p_holm", "n_pos", "n"]].round(4).to_string())
 print(pd.DataFrame(meta).round(4).to_string())
