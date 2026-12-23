@@ -11,6 +11,8 @@ import os
 import re
 import zipfile
 from concurrent.futures import ProcessPoolExecutor
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 import cv2
 import numpy as np
 import pandas as pd
@@ -108,6 +110,26 @@ def signature(ds, rows, band):
     return X
 
 
+def groups(X, X2=None, t=0.90, step=1024):
+    """Connected groups of images whose signatures correlate > t (and, if X2 is given, > t on X2 too).
+    Returns the smallest index in each image's group and the largest correlation with another image."""
+    n = len(X); nn = np.zeros(n, np.float32); I, J = [], []
+    for s in range(0, n, step):
+        C = X[s:s + step] @ X.T
+        C[np.arange(C.shape[0]), np.arange(s, s + C.shape[0])] = -1
+        nn[s:s + step] = C.max(1)
+        i, j = np.where(C > t); i = i + s
+        o = i < j; i, j = i[o], j[o]
+        if X2 is not None and len(i):
+            o = np.concatenate([(X2[i[q:q + 100000]] * X2[j[q:q + 100000]]).sum(1) for q in range(0, len(i), 100000)]) > t
+            i, j = i[o], j[o]
+        I.append(i); J.append(j)
+    I, J = np.concatenate(I), np.concatenate(J)
+    _, lab = connected_components(coo_matrix((np.ones(len(I), np.int8), (I, J)), shape=(n, n)), directed=False)
+    first = np.full(lab.max() + 1, n); np.minimum.at(first, lab, np.arange(n))
+    return first[lab], nn
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("ds"); ap.add_argument("--procs", type=int, default=8)
@@ -132,28 +154,19 @@ def main():
                     arrs[k][i] = out[k]
     for v in arrs.values():
         v.flush()
+    pd.DataFrame(rows).to_pickle(f"{od}/rows.pkl")
+    finish(a.ds, rows, log)
+
+
+def finish(ds, rows, log):
+    n = len(rows); od = f"{L.CACHE}/{ds}"
     m = pd.DataFrame(rows)
-    m["ref"] = (m.grade >= 2).astype(int); m["cam_idx"] = 0; m["dataset"] = a.ds
+    m["ref"] = (m.grade >= 2).astype(int); m["cam_idx"] = 0; m["dataset"] = ds
     ok = m.ok.values == 1
     log["unreadable"] = int((~ok).sum())
     band = json.load(open(f"{L.P3}/splits/geometry.json"))["band"]
-    X = signature(a.ds, m.idx.values, band); X[~ok] = 0
-    par = np.arange(n)
-
-    def find(i):
-        while par[i] != i:
-            par[i] = par[par[i]]; i = par[i]
-        return i
-    nn = np.zeros(n, np.float32)
-    for s in range(0, n, 1024):
-        C = X[s:s + 1024] @ X.T
-        C[np.arange(C.shape[0]), np.arange(s, s + C.shape[0])] = -1
-        nn[s:s + 1024] = C.max(1)
-        for i, j in zip(*np.where(C > 0.90)):
-            x, y = find(s + i), find(j)
-            if x != y:
-                par[max(x, y)] = min(x, y)
-    m["dup_group"], m["nn_corr"] = [find(i) for i in range(n)], nn
+    X = signature(ds, m.idx.values, band); X[~ok] = 0
+    m["dup_group"], m["nn_corr"] = groups(X)
     first = ~m.duplicated("dup_group")
     bad = m.groupby("dup_group").ref.transform("nunique") > 1
     tm = np.zeros(n, np.float32)
@@ -168,7 +181,7 @@ def main():
     log.update(duplicates=int((ok & ~first & ~bad).sum()), label_conflict=int((ok & bad).sum()),
                matches_training=int((tm > 0.90).sum()), kept=len(k), referable=int(k.ref.sum()),
                median_width_fraction=round(float(k.bbox_w.median()), 3), native=k.groupby(["native_w", "native_h"]).size().nlargest(3).to_dict())
-    m.to_csv(f"{L.P3}/splits/{a.ds}.tsv", sep="\t", index=False)
+    m.to_csv(f"{L.P3}/splits/{ds}.tsv", sep="\t", index=False)
     log = {q: str(v) if isinstance(v, dict) else v for q, v in log.items()}
     json.dump(log, open(f"{od}/prepare.json", "w"), indent=1)
     print(json.dumps(log, indent=1), "\ngrades", k.grade.value_counts().sort_index().to_dict())

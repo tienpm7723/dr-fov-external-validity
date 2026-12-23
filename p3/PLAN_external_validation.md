@@ -98,3 +98,13 @@ listed as such.
 * 2026-12-22. The strict rule was checked by eye on 24 of its groups (8 Paraguay, 8 FDR26, 8 FDR26 3600-pixel-wide): in each,
   the two images shown were the same photograph. In FDR26 about half of the strict groups join different patient codes, and 80
   images are in groups with conflicting referable labels, so its patient codes and grades contain some errors.
+* 2026-12-23. EyePACS prepared: 35,126 images of 17,563 patients, 31,721 kept by the pre-specified rule (73 duplicates, 3,303
+  in label-conflict groups, 1,002 "matching" training images; categories overlap), 34,979 by the strict rule. The largest
+  pre-specified group (3,189 images) is different eyes. No strict match with the training images. The retina fills a median
+  81% of the frame width (5th to 95th percentile 62% to 90%).
+* 2026-12-23. By eye, the strict rule still makes false matches in EyePACS among images with a bright rim (its largest group
+  has 95 images of different eyes). It removes 147 of 35,126 images (0.4%), so it is left unchanged.
+* 2026-12-23. The duplicate search was rewritten to be faster (sparse connected components). On the four datasets prepared
+  earlier it gives exactly the same groups for both rules.
+* 2026-12-23. The EyePACS split table (image names and labels) is not published, because of the Kaggle competition rules; it
+  can be rebuilt with `p3_04_ext_prepare.py eyepacs` and `p3_04b_strict_dups.py eyepacs`.

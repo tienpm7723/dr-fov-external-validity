@@ -7,7 +7,7 @@ import json, os, sys
 import cv2
 import numpy as np
 import p3_lib as L
-from p3_04_ext_prepare import signature
+from p3_04_ext_prepare import groups, signature
 
 band = json.load(open(f"{L.P3}/splits/geometry.json"))["band"]
 
@@ -35,24 +35,15 @@ def sigs(ds):
 train = [sigs(d) for d in ("aptos", "ddr")]
 for ds in sys.argv[1:]:
     m = L.load_table(ds); F, C = sigs(ds); n = len(m); ok = m.ok.values == 1
-    par = np.arange(n)
-
-    def find(i):
-        while par[i] != i:
-            par[i] = par[par[i]]; i = par[i]
-        return i
-    for s in range(0, n, 1024):
-        for i, j in zip(*np.where(F[s:s + 1024] @ F.T > .90)):
-            if s + i < j and C[s + i] @ C[j] > .90:
-                a, b = find(s + i), find(j)
-                if a != b:
-                    par[max(a, b)] = min(a, b)
+    g, _ = groups(F, C)
     leak = np.zeros(n, bool)
     for TF, TC in train:
         for s in range(0, len(TF), 2048):
-            for i, j in zip(*np.where(F @ TF[s:s + 2048].T > .90)):
-                leak[i] |= C[i] @ TC[s + j] > .90
-    g = np.array([find(i) for i in range(n)]); m["dup_strict"] = g
+            i, j = np.where(F @ TF[s:s + 2048].T > .90)
+            for q in range(0, len(i), 100000):
+                x, y = i[q:q + 100000], j[q:q + 100000]
+                leak[x[(C[x] * TC[s + y]).sum(1) > .90]] = True
+    m["dup_strict"] = g
     bad = m.groupby("dup_strict").ref.transform("nunique").values > 1
     first = ~m.duplicated("dup_strict").values
     m["keep_strict"] = (ok & first & ~bad & ~leak).astype(int)
