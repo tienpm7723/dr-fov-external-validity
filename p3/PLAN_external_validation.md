@@ -113,3 +113,7 @@ listed as such.
   will be reported next to the EyePACS thirds. Prediction: above 0.
 * 2026-12-23. The analysis script was tested on simulated scores with the real image tables. The AUC routine was made faster
   and exact (largest change in any result 0.000005), and width strata are limited to EyePACS and FDR26.
+* 2026-12-24. Scoring started at 16:02 after all 120 runs finished. It was slow on the busy server, so the scoring program was
+  replaced during scoring by a faster one (`p3_08_score_fast.py`: one thread per worker, batches of 8; same models, images and
+  preprocessing). On IDRiD it reproduces the stored scores (largest difference 0.00004). No external score or label had been
+  looked at when this was written, and files already completed are kept.
